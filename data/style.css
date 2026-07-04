@@ -12,6 +12,8 @@
   --glass-border-hover: rgba(74, 222, 128, 0.30);
   --accent: #4ade80;
   --accent-glow: rgba(74, 222, 128, 0.25);
+  --tag-bg: rgba(74, 222, 128, 0.10);
+  --tag-text: var(--accent);
   --accent-strong: rgba(74, 222, 128, 0.50);
   --warm: #fbbf24;
   --warm-bg: rgba(251, 191, 36, 0.15);

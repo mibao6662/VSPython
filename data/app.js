@@ -346,10 +346,6 @@ function renderEncyclopedia() {
       card.classList.add('revealed');
     }, i * 50);
   });
-  cards.forEach((card, i) => {
-    card.style.transition = 'all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
-    card.style.transitionDelay = `${i * 0.05}s`;
-  });
 }
 
 // ==================== MODAL ====================
@@ -432,7 +428,7 @@ function initMap() {
 
   document.getElementById('mapLegend').innerHTML = PLANTS.map(p => `
     <div class="map-legend-item">
-      <div class="map-legend-dot" style="background:${markerColors[p.id] || '#66bb6a'};"></div>
+      <div class="map-legend-dot" style="background:${markerColors[p.id] || '#66bb6a'};color:${markerColors[p.id] || '#66bb6a'};"></div>
       ${p.emoji} ${p.name}
     </div>
   `).join('');
@@ -458,7 +454,13 @@ function toggleCheckIn(plantId) {
   }
 
   saveCollection();
-  renderEncyclopedia();
+  // Update only the affected card's button instead of full re-render
+  const btn = document.getElementById(`checkin-btn-${plantId}`);
+  if (btn) {
+    const collected = isCollected(plantId);
+    btn.className = `btn btn-sm ${collected ? 'btn-collected' : 'btn-outline'}`;
+    btn.textContent = collected ? '✅ 已打卡' : '⭐ 打卡';
+  }
   renderCollection();
 }
 
