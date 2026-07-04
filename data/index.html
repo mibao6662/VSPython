@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>琉璃花园 · 植物识别与百科</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ Header ============ -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo" onclick="scrollToSection('hero')">
+      <span class="logo-dot"></span>琉璃花园
+    </div>
+    <nav class="nav">
+      <a onclick="scrollToSection('encyclopedia')" class="active">植物百科</a>
+      <a onclick="scrollToSection('map-section')">绿植地图</a>
+      <a onclick="scrollToSection('collection')">我的打卡</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ Hero / Upload ============ -->
+<section class="hero" id="hero">
+  <canvas class="firefly-canvas" id="fireflyCanvas"></canvas>
+  <div class="hero-content">
+    <h1>发现身边的<br>绿色伙伴</h1>
+    <p class="subtitle">拍照识别 · 了解植物 · 打卡收藏 · 守护校园自然</p>
+
+    <!-- Upload Zone -->
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <div class="upload-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+      </div>
+      <div class="upload-text">点击上传或拖拽植物照片到此处</div>
+      <div class="upload-hint">支持 JPG / PNG，模拟识别校园常见植物</div>
+      <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)">
+    </div>
+
+    <!-- Preview -->
+    <div class="preview-area" id="previewArea">
+      <img class="preview-img" id="previewImg" alt="预览" />
+    </div>
+
+    <!-- Scanning -->
+    <div class="scanning" id="scanning">
+      <div class="scan-bar"></div>
+      <div class="scan-text">🔍 AI 正在识别植物特征...</div>
+    </div>
+
+    <!-- Recognition Result -->
+    <div class="result-card" id="resultCard">
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span class="plant-name" id="resultName"></span>
+        <span class="confidence" id="resultConfidence"></span>
+      </div>
+      <p class="plant-desc" id="resultDesc"></p>
+      <div class="plant-meta" id="resultMeta"></div>
+      <div style="margin-top:14px;">
+        <button class="btn btn-primary" onclick="checkInFromResult()">⭐ 打卡收藏</button>
+        <button class="btn btn-outline" style="margin-left:8px;" onclick="scrollToSection('encyclopedia')">查看百科</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Plant Encyclopedia ============ -->
+<section class="section" id="encyclopedia">
+  <div class="container">
+    <h2 class="section-title">植物百科</h2>
+    <p class="section-subtitle">了解校园里每一株植物的故事</p>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </div>
+</section>
+
+<!-- ============ Campus Map ============ -->
+<section class="section" id="map-section">
+  <div class="container">
+    <h2 class="section-title">绿植分布地图</h2>
+    <p class="section-subtitle">点击标记查看植物分布详情</p>
+    <div class="map-wrapper">
+      <div id="campusMap"></div>
+      <div class="map-legend" id="mapLegend"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ My Collection ============ -->
+<section class="section" id="collection">
+  <div class="container">
+    <h2 class="section-title">我的植物打卡</h2>
+    <p class="section-subtitle">记录你在校园里发现的每一株绿色生命</p>
+    <div class="collection-stats" id="collectionStats"></div>
+    <div class="collection-grid" id="collectionGrid"></div>
+  </div>
+</section>
+
+<!-- ============ Detail Modal ============ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModalDirect()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- ============ Toast ============ -->
+<div class="toast" id="toast"></div>
+
+<!-- ============ Footer ============ -->
+<footer class="footer">
+  琉璃花园 · 校园自然科普平台 &copy; 2026
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
