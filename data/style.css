@@ -549,12 +549,17 @@ body {
 
   /* Degrade glass to solid on mobile for performance */
   .plant-card, .result-card, .upload-zone, .collection-item,
-  .stat-card, .map-wrapper, .modal, .header {
+  .stat-card, .map-wrapper, .modal, .header, .modal-overlay {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
   .plant-card { background: rgba(12, 26, 16, 0.9); }
   .upload-zone { background: rgba(12, 26, 16, 0.9); }
   .result-card { background: rgba(12, 26, 16, 0.9); }
+  .collection-item { background: rgba(12, 26, 16, 0.9); }
+  .stat-card { background: rgba(12, 26, 16, 0.9); }
+  .map-wrapper { background: rgba(12, 26, 16, 0.85); }
+  .modal { background: rgba(12, 26, 16, 0.95); }
   .header { background: rgba(6, 15, 8, 0.95); }
+  .modal-overlay { background: rgba(3, 8, 4, 0.9); }
 }
