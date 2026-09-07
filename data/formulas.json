@@ -1,0 +1,244 @@
+[
+  {
+    "name": "四君子汤",
+    "pinyin": "si jun zi tang",
+    "category": "补益剂",
+    "source": "《太平惠民和剂局方》",
+    "composition": [
+      {"herb_name": "人参", "amount": "9g", "role": "君"},
+      {"herb_name": "白术", "amount": "9g", "role": "臣"},
+      {"herb_name": "茯苓", "amount": "9g", "role": "佐"},
+      {"herb_name": "甘草", "amount": "6g", "role": "使"}
+    ],
+    "functions": ["益气健脾"],
+    "indications": ["脾胃气虚证"],
+    "symptoms": ["食欲不振", "倦怠乏力", "大便稀溏", "面色萎黄", "语声低微", "舌淡苔白", "脉虚弱"],
+    "usage": "水煎服，每日一剂，分两次温服。",
+    "explanation": "方中人参甘温益气、健脾养胃，为君药；白术苦温，健脾燥湿，加强益气助运之力，为臣药；茯苓甘淡，健脾渗湿，为佐药；苓术相配，则健脾祛湿之功益著。炙甘草甘温，益气和中，调和诸药，为使药。四药配伍，共奏益气健脾之功。此方为补气基础方，后世众多补气健脾方剂多由本方衍化而来。",
+    "contraindications": ["实热证", "阴虚火旺者"]
+  },
+  {
+    "name": "四物汤",
+    "pinyin": "si wu tang",
+    "category": "补益剂",
+    "source": "《仙授理伤续断秘方》",
+    "composition": [
+      {"herb_name": "当归", "amount": "10g", "role": "君"},
+      {"herb_name": "川芎", "amount": "8g", "role": "臣"},
+      {"herb_name": "白芍", "amount": "12g", "role": "佐"},
+      {"herb_name": "熟地黄", "amount": "12g", "role": "君"}
+    ],
+    "functions": ["补血调血", "养血调经"],
+    "indications": ["血虚证"],
+    "symptoms": ["面色苍白", "头晕眼花", "心悸失眠", "月经不调", "手足麻木", "唇甲色淡", "舌淡", "脉细"],
+    "usage": "水煎服，每日一剂，分两次温服。",
+    "explanation": "方中熟地黄甘温味厚，滋阴养血，为君药；当归甘辛温，补血活血、调经止痛，为臣药；白芍酸甘而寒，养血柔肝、敛阴和营；川芎辛温，活血行气、祛风止痛，共为佐药。四药合用，补血而不滞血，行血而不伤血，共奏补血调血之功。此方为补血基础方，妇科调经常用本方加减。",
+    "contraindications": ["湿盛中满", "大便溏泄者", "阴虚发热者慎用"]
+  },
+  {
+    "name": "八珍汤",
+    "pinyin": "ba zhen tang",
+    "category": "补益剂",
+    "source": "《瑞竹堂经验方》",
+    "composition": [
+      {"herb_name": "人参", "amount": "9g", "role": "君"},
+      {"herb_name": "白术", "amount": "9g", "role": "臣"},
+      {"herb_name": "茯苓", "amount": "9g", "role": "佐"},
+      {"herb_name": "甘草", "amount": "6g", "role": "使"},
+      {"herb_name": "当归", "amount": "10g", "role": "君"},
+      {"herb_name": "川芎", "amount": "8g", "role": "臣"},
+      {"herb_name": "白芍", "amount": "12g", "role": "佐"},
+      {"herb_name": "熟地黄", "amount": "12g", "role": "君"}
+    ],
+    "functions": ["益气补血"],
+    "indications": ["气血两虚证"],
+    "symptoms": ["面色萎黄", "气短乏力", "头晕心悸", "食欲不振", "失眠多梦", "月经不调", "舌淡苔白", "脉细弱"],
+    "usage": "水煎服，每日一剂，分两次温服。",
+    "explanation": "八珍汤即四君子汤与四物汤的合方。四君子汤益气健脾，四物汤补血调血，两方相合，共奏益气补血之功。人参、熟地黄相配，益气养血，共为君药；白术、当归健脾燥湿、补血和血，为臣药；茯苓、白芍健脾渗湿、养血柔肝，川芎活血行气，为佐药；甘草调和诸药，为使药。",
+    "contraindications": ["感冒发热者", "实热证者"]
+  },
+  {
+    "name": "六味地黄丸",
+    "pinyin": "liu wei di huang wan",
+    "category": "补益剂",
+    "source": "《小儿药证直诀》",
+    "composition": [
+      {"herb_name": "熟地黄", "amount": "24g", "role": "君"},
+      {"herb_name": "山茱萸", "amount": "12g", "role": "臣"},
+      {"herb_name": "山药", "amount": "12g", "role": "臣"},
+      {"herb_name": "泽泻", "amount": "9g", "role": "佐"},
+      {"herb_name": "牡丹皮", "amount": "9g", "role": "佐"},
+      {"herb_name": "茯苓", "amount": "9g", "role": "佐"}
+    ],
+    "functions": ["滋阴补肾"],
+    "indications": ["肾阴虚证"],
+    "symptoms": ["腰膝酸软", "头晕耳鸣", "潮热盗汗", "五心烦热", "口干咽燥", "遗精", "舌红少苔", "脉细数"],
+    "usage": "口服，大蜜丸一次1丸，一日2次；或遵医嘱调整剂量。",
+    "explanation": "方中重用熟地黄滋阴补肾、填精益髓，为君药；山茱萸补养肝肾、涩精，山药补益脾阴、固精，共为臣药。三药相配，滋养肝脾肾，称为'三补'。泽泻利湿泄浊，牡丹皮清泄相火，茯苓淡渗脾湿，三药为'三泻'，共为佐药。全方三补三泻，以补为主，补而不滞。为滋补肾阴的基础方。",
+    "contraindications": ["脾虚泄泻者", "湿盛中满者"]
+  },
+  {
+    "name": "金匮肾气丸",
+    "pinyin": "jin kui shen qi wan",
+    "category": "补益剂",
+    "source": "《金匮要略》",
+    "composition": [
+      {"herb_name": "熟地黄", "amount": "24g", "role": "君"},
+      {"herb_name": "山茱萸", "amount": "12g", "role": "臣"},
+      {"herb_name": "山药", "amount": "12g", "role": "臣"},
+      {"herb_name": "泽泻", "amount": "9g", "role": "佐"},
+      {"herb_name": "牡丹皮", "amount": "9g", "role": "佐"},
+      {"herb_name": "茯苓", "amount": "9g", "role": "佐"},
+      {"herb_name": "桂枝", "amount": "3g", "role": "使"},
+      {"herb_name": "附子", "amount": "3g", "role": "使"}
+    ],
+    "functions": ["温补肾阳"],
+    "indications": ["肾阳虚证"],
+    "symptoms": ["腰膝冷痛", "畏寒肢冷", "夜尿频多", "下肢水肿", "阳痿早泄", "小便不利", "舌淡胖", "脉沉细"],
+    "usage": "口服，一次1丸，一日2次。",
+    "explanation": "本方为六味地黄丸加桂枝、附子而成。六味地黄丸滋补肾阴，少加桂枝、附子微微生火、鼓舞肾气，取'少火生气'之意。全方阴中求阳，温而不燥，补而不腻。为温补肾阳的代表方剂，体现了'善补阳者，必于阴中求阳'的治疗原则。",
+    "contraindications": ["阴虚火旺者", "里有实热者"]
+  },
+  {
+    "name": "桂枝汤",
+    "pinyin": "gui zhi tang",
+    "category": "解表剂",
+    "source": "《伤寒论》",
+    "composition": [
+      {"herb_name": "桂枝", "amount": "9g", "role": "君"},
+      {"herb_name": "白芍", "amount": "9g", "role": "臣"},
+      {"herb_name": "生姜", "amount": "9g", "role": "佐"},
+      {"herb_name": "大枣", "amount": "3枚", "role": "佐"},
+      {"herb_name": "甘草", "amount": "6g", "role": "使"}
+    ],
+    "functions": ["解肌发表", "调和营卫"],
+    "indications": ["风寒表虚证"],
+    "symptoms": ["恶寒发热", "头痛身痛", "鼻塞流清涕", "汗出恶风", "咳嗽", "舌淡苔白", "脉浮缓"],
+    "usage": "水煎服，服药后喝热稀粥一碗以助药力，温覆微汗。",
+    "explanation": "方中桂枝辛温解肌发表、温通经脉，为君药；白芍酸寒敛阴和营，为臣药。桂芍相配，一散一收，调和营卫。生姜辛温，助桂枝解表散寒；大枣甘温，助白芍和营，共为佐药。炙甘草调和诸药，为使药。此方为《伤寒论》第一方，被誉为'群方之冠'。",
+    "contraindications": ["风寒表实证（无汗脉紧）", "温热病", "阴虚火旺者"]
+  },
+  {
+    "name": "麻黄汤",
+    "pinyin": "ma huang tang",
+    "category": "解表剂",
+    "source": "《伤寒论》",
+    "composition": [
+      {"herb_name": "麻黄", "amount": "9g", "role": "君"},
+      {"herb_name": "桂枝", "amount": "6g", "role": "臣"},
+      {"herb_name": "杏仁", "amount": "9g", "role": "佐"},
+      {"herb_name": "甘草", "amount": "3g", "role": "使"}
+    ],
+    "functions": ["发汗解表", "宣肺平喘"],
+    "indications": ["风寒表实证"],
+    "symptoms": ["恶寒发热", "无汗而喘", "头痛身痛", "咳嗽气喘", "鼻塞流清涕", "舌淡苔白", "脉浮紧"],
+    "usage": "水煎服，温覆取微汗。中病即止，不宜过服。",
+    "explanation": "方中麻黄辛温发汗解表、宣肺平喘，为君药；桂枝辛甘温，解肌发表、助麻黄发汗，为臣药；杏仁苦温，降利肺气，助麻黄平喘，为佐药；甘草调和诸药，为使药。全方共奏发汗解表、宣肺平喘之功。此方为发汗峻剂，适用于表实无汗之证。",
+    "contraindications": ["表虚自汗", "外感风热", "体虚外感", "产后", "失血者", "高血压患者"]
+  },
+  {
+    "name": "小柴胡汤",
+    "pinyin": "xiao chai hu tang",
+    "category": "和解剂",
+    "source": "《伤寒论》",
+    "composition": [
+      {"herb_name": "柴胡", "amount": "24g", "role": "君"},
+      {"herb_name": "黄芩", "amount": "9g", "role": "臣"},
+      {"herb_name": "半夏", "amount": "9g", "role": "佐"},
+      {"herb_name": "人参", "amount": "9g", "role": "佐"},
+      {"herb_name": "生姜", "amount": "9g", "role": "佐"},
+      {"herb_name": "大枣", "amount": "4枚", "role": "佐"},
+      {"herb_name": "甘草", "amount": "9g", "role": "使"}
+    ],
+    "functions": ["和解少阳"],
+    "indications": ["少阳证"],
+    "symptoms": ["往来寒热", "胸胁苦满", "口苦咽干", "心烦喜呕", "默默不欲饮食", "舌淡红苔白", "脉弦"],
+    "usage": "水煎服，每日一剂，分两次温服。",
+    "explanation": "方中柴胡苦辛微寒，透解少阳之邪、疏畅气机，为君药；黄芩苦寒，清泄少阳之热，为臣药。柴芩相配，一散一清，和解少阳。半夏、生姜和胃降逆止呕，人参、大枣益气和中，共为佐药；甘草调和诸药，为使药。全方寒热并用、攻补兼施，为和解少阳的代表方。",
+    "contraindications": ["阴虚血少者", "肝阳上亢者"]
+  },
+  {
+    "name": "逍遥散",
+    "pinyin": "xiao yao san",
+    "category": "和解剂",
+    "source": "《太平惠民和剂局方》",
+    "composition": [
+      {"herb_name": "柴胡", "amount": "9g", "role": "君"},
+      {"herb_name": "当归", "amount": "9g", "role": "臣"},
+      {"herb_name": "白芍", "amount": "9g", "role": "臣"},
+      {"herb_name": "白术", "amount": "9g", "role": "佐"},
+      {"herb_name": "茯苓", "amount": "9g", "role": "佐"},
+      {"herb_name": "甘草", "amount": "6g", "role": "使"}
+    ],
+    "functions": ["疏肝解郁", "养血健脾"],
+    "indications": ["肝气郁结证"],
+    "symptoms": ["胸胁胀痛", "情绪抑郁", "善太息", "烦躁易怒", "头晕目眩", "食欲减退", "月经不调", "乳房胀痛", "舌淡苔白", "脉弦"],
+    "usage": "水煎服，每日一剂，分两次温服。可加生姜3g、薄荷3g同煎。",
+    "explanation": "方中柴胡疏肝解郁，为君药；当归、白芍养血柔肝，既补肝体又助肝用，为臣药；白术、茯苓健脾益气，使运化有权、气血有源，为佐药；甘草益气和中，调和诸药，为使药。全方肝脾同调、气血兼顾，为疏肝解郁的代表方。",
+    "contraindications": ["阴虚阳亢者", "肝火上炎者"]
+  },
+  {
+    "name": "二陈汤",
+    "pinyin": "er chen tang",
+    "category": "祛痰剂",
+    "source": "《太平惠民和剂局方》",
+    "composition": [
+      {"herb_name": "半夏", "amount": "15g", "role": "君"},
+      {"herb_name": "陈皮", "amount": "15g", "role": "臣"},
+      {"herb_name": "茯苓", "amount": "9g", "role": "佐"},
+      {"herb_name": "甘草", "amount": "5g", "role": "使"}
+    ],
+    "functions": ["燥湿化痰", "理气和中"],
+    "indications": ["痰湿证"],
+    "symptoms": ["胸闷痰多", "咳嗽痰白", "恶心呕吐", "身体困重", "头晕心悸", "食欲不振", "舌苔白腻", "脉滑"],
+    "usage": "水煎服，加生姜3g、乌梅1枚同煎。",
+    "explanation": "方中半夏燥湿化痰、降逆和胃，为君药；陈皮理气行滞、燥湿化痰，为臣药，体现了'治痰先治气'的原则。茯苓健脾渗湿，以杜生痰之源，为佐药；甘草调和诸药，为使药。此方为治湿痰的基础方，后世众多化痰方剂均由此方衍化而来。",
+    "contraindications": ["阴虚燥咳", "痰中带血者"]
+  },
+  {
+    "name": "补中益气汤",
+    "pinyin": "bu zhong yi qi tang",
+    "category": "补益剂",
+    "source": "《脾胃论》",
+    "composition": [
+      {"herb_name": "黄芪", "amount": "18g", "role": "君"},
+      {"herb_name": "人参", "amount": "9g", "role": "臣"},
+      {"herb_name": "白术", "amount": "9g", "role": "臣"},
+      {"herb_name": "当归", "amount": "6g", "role": "佐"},
+      {"herb_name": "陈皮", "amount": "6g", "role": "佐"},
+      {"herb_name": "升麻", "amount": "6g", "role": "使"},
+      {"herb_name": "柴胡", "amount": "6g", "role": "使"},
+      {"herb_name": "甘草", "amount": "9g", "role": "使"}
+    ],
+    "functions": ["补中益气", "升阳举陷"],
+    "indications": ["脾胃气虚证", "中气下陷证"],
+    "symptoms": ["倦怠乏力", "气短懒言", "食欲不振", "腹胀便溏", "脱肛", "子宫下垂", "久泻久痢", "舌淡苔白", "脉虚弱"],
+    "usage": "水煎服，每日一剂，分两次温服。",
+    "explanation": "方中重用黄芪补中益气、升阳固表，为君药；人参、白术健脾益气，助黄芪补中，为臣药；当归养血和营，陈皮理气和胃，使补而不滞，为佐药；升麻、柴胡升举清阳之气，甘草调和诸药，为使药。全方补气与升阳并举，为治疗脾胃气虚和中气下陷的代表方。",
+    "contraindications": ["阴虚发热", "外感表证", "实热证"]
+  },
+  {
+    "name": "归脾汤",
+    "pinyin": "gui pi tang",
+    "category": "补益剂",
+    "source": "《济生方》",
+    "composition": [
+      {"herb_name": "人参", "amount": "9g", "role": "君"},
+      {"herb_name": "黄芪", "amount": "12g", "role": "臣"},
+      {"herb_name": "白术", "amount": "9g", "role": "臣"},
+      {"herb_name": "当归", "amount": "9g", "role": "佐"},
+      {"herb_name": "茯神", "amount": "9g", "role": "佐"},
+      {"herb_name": "远志", "amount": "6g", "role": "佐"},
+      {"herb_name": "酸枣仁", "amount": "12g", "role": "佐"},
+      {"herb_name": "龙眼肉", "amount": "12g", "role": "佐"},
+      {"herb_name": "木香", "amount": "6g", "role": "佐"},
+      {"herb_name": "甘草", "amount": "6g", "role": "使"}
+    ],
+    "functions": ["益气补血", "健脾养心"],
+    "indications": ["心脾两虚证"],
+    "symptoms": ["心悸失眠", "健忘多梦", "食欲不振", "倦怠乏力", "面色萎黄", "月经过多", "舌淡苔白", "脉细弱"],
+    "usage": "水煎服，每日一剂，分两次温服。",
+    "explanation": "方中人参补脾益气，龙眼肉补血养心，共为君药；黄芪、白术助人参益气健脾，为臣药；当归助龙眼肉补血，茯神、远志、酸枣仁宁心安神，木香理气醒脾使补而不滞，共为佐药；甘草调和诸药，为使药。全方心脾同治、气血双补，为治疗心脾两虚的代表方。",
+    "contraindications": ["实热证", "阴虚火旺者"]
+  }
+]

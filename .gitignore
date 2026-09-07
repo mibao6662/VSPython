@@ -1,0 +1,41 @@
+# ── 环境变量 / 密钥（必须屏蔽）──────────────────
+.env
+*.env
+!.env.example
+
+# ── 数据库文件 ────────────────────────────────
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# ── Python ────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ── Node / 前端 ───────────────────────────────
+node_modules/
+dist/
+.vite/
+
+# ── 本地模型 / 上传 / 缓存 ────────────────────
+backend/model_cache/
+backend/uploads/
+backend/herb_synthetic/
+backend/real_herbs/
+backend/test_herbs/
+backend/test_herbs/
+
+# ── 编辑器 / 系统 ─────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ── 临时文件 ─────────────────────────────────
+*.log
+/tmp/

@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+/* ===== TCM 中式传统设计变量 ===== */
+@theme {
+  --color-tcm-bg: #f5f0e8;
+  --color-tcm-card: #faf7f0;
+  --color-tcm-red: #c43d3d;
+  --color-tcm-red-dark: #a02e2e;
+  --color-tcm-brown: #3c2415;
+  --color-tcm-brown-light: #8b7355;
+  --color-tcm-border: #d4c5b2;
+  --color-tcm-gold: #b8860b;
+  --color-tcm-green: #5a7a5a;
+  --color-tcm-ink: #2c1810;
+  --font-tcm-title: "Noto Serif SC", "KaiTi", "楷体", serif;
+}
+
+/* ===== 全局 ===== */
+html {
+  background-color: #f5f0e8;
+}
+body {
+  background-color: #f5f0e8;
+  color: #3c2415;
+  font-family: "Noto Serif SC", "KaiTi", "楷体", "PingFang SC", "Microsoft YaHei", serif;
+}
+
+/* ── 宣纸纹理背景 ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  opacity: 0.06;
+  background:
+    radial-gradient(ellipse at 15% 30%, #8b7355 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 60%, #c43d3d 0%, transparent 50%),
+    radial-gradient(ellipse at 40% 85%, #3c2415 0%, transparent 60%),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(139,115,85,0.03) 2px, rgba(139,115,85,0.03) 4px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ── 装饰性药罐剪影 ── */
+body::after {
+  content: '';
+  position: fixed;
+  right: -80px;
+  bottom: -80px;
+  width: 300px;
+  height: 400px;
+  opacity: 0.025;
+  background: radial-gradient(ellipse at 50% 40%, #3c2415, transparent 70%);
+  border-radius: 40% 40% 20% 20% / 50% 50% 30% 30%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ===== 滚动条 ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #e8e0d5; }
+::-webkit-scrollbar-thumb { background: #c4b5a0; border-radius: 3px; }
+
+/* ===== 输入框 ===== */
+input, textarea {
+  background: #faf7f0;
+  border: 1px solid #d4c5b2;
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: #3c2415;
+  outline: none;
+  transition: all 0.25s;
+}
+input:focus, textarea:focus {
+  border-color: #c43d3d;
+  box-shadow: 0 0 0 3px rgba(196, 61, 61, 0.08);
+}
+
+/* ===== 按钮 ===== */
+.btn-primary {
+  background: linear-gradient(135deg, #c43d3d, #a02e2e);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 24px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(196, 61, 61, 0.2);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #a02e2e, #8a1a1a);
+  box-shadow: 0 4px 12px rgba(196, 61, 61, 0.35);
+  transform: translateY(-1px);
+}
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ===== 卡片阴影 — 宣纸质感 ===== */
+.tcm-card {
+  box-shadow: 0 2px 12px rgba(60, 36, 21, 0.06), 0 1px 3px rgba(60, 36, 21, 0.04);
+}
+
+/* ===== 印章效果 ===== */
+.seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, #d44545, #a02e2e);
+  color: #fff;
+  font-weight: 900;
+  font-size: 28px;
+  border-radius: 6px;
+  box-shadow: 0 4px 15px rgba(196, 61, 61, 0.35), inset 0 2px 0 rgba(255,255,255,0.2), inset 0 -2px 0 rgba(0,0,0,0.2);
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+  transform: rotate(-3deg);
+}
+
+/* ===== 中医分隔线 ===== */
+.divider-tcm {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #c43d3d, transparent);
+  border: none;
+  margin: 16px 0;
+}
+
+/* ===== 页面标题装饰 ===== */
+.page-title {
+  position: relative;
+  display: inline-block;
+}
+.page-title::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 3px;
+  background: #c43d3d;
+  border-radius: 2px;
+}
+
+/* ===== 动画：淡入 ===== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+/* ===== 中医卡片悬停 ===== */
+.tcm-hover-card {
+  transition: all 0.3s ease;
+}
+.tcm-hover-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(60, 36, 21, 0.1);
+  border-color: #c43d3d;
+}
