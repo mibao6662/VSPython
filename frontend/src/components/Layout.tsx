@@ -40,6 +40,9 @@ export default function Layout() {
             <Link to="/graph" className={navClass('/graph')}>
               🕸️ 知识图谱
             </Link>
+            <Link to="/syndrome" className={navClass('/syndrome')}>
+              🩺 辨证论治
+            </Link>
           </nav>
 
           {/* User area */}

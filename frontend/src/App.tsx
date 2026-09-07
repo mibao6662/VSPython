@@ -4,6 +4,7 @@ import LoginPage from './pages/LoginPage'
 import ConsultationPage from './pages/ConsultationPage'
 import HerbPage from './pages/HerbPage'
 import GraphPage from './pages/GraphPage'
+import SyndromePage from './pages/SyndromePage'
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
           <Route path="/consultation" element={<ConsultationPage />} />
           <Route path="/herb" element={<HerbPage />} />
           <Route path="/graph" element={<GraphPage />} />
+          <Route path="/syndrome" element={<SyndromePage />} />
           <Route path="*" element={<Navigate to="/consultation" replace />} />
         </Route>
       </Routes>
