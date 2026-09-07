@@ -12,17 +12,22 @@ export default function SyndromePage() {
   const [selected, setSelected] = useState<string[]>([])
   const [results, setResults] = useState<syndromeApi.SyndromeResult[]>([])
   const [error, setError] = useState('')
+  const [hasDiagnosed, setHasDiagnosed] = useState(false)
 
   const toggle = (s: string) => {
     setSelected((prev) => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s])
+    setHasDiagnosed(false)
+    setResults([])
   }
 
   const run = async () => {
     setError('')
+    setHasDiagnosed(true)
     try {
       const res = await syndromeApi.diagnose(selected)
       setResults(res.results)
     } catch (e: any) {
+      setResults([])
       setError(e.response?.data?.detail || '辨证失败')
     }
   }
@@ -58,7 +63,7 @@ export default function SyndromePage() {
 
       {error && <div className="text-center text-tcm-red">{error}</div>}
 
-      {results.length === 0 && selected.length > 0 && !error && (
+      {hasDiagnosed && results.length === 0 && !error && (
         <div className="text-center text-tcm-brown-light text-sm">未匹配到明确证型，请补充更多症状</div>
       )}
 
