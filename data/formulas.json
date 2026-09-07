@@ -240,5 +240,48 @@
     "usage": "水煎服，每日一剂，分两次温服。",
     "explanation": "方中人参补脾益气，龙眼肉补血养心，共为君药；黄芪、白术助人参益气健脾，为臣药；当归助龙眼肉补血，茯神、远志、酸枣仁宁心安神，木香理气醒脾使补而不滞，共为佐药；甘草调和诸药，为使药。全方心脾同治、气血双补，为治疗心脾两虚的代表方。",
     "contraindications": ["实热证", "阴虚火旺者"]
+  },
+  {
+    "name": "银翘散",
+    "pinyin": "yin qiao san",
+    "category": "解表剂",
+    "source": "《温病条辨》",
+    "composition": [
+      {"herb_name": "金银花", "amount": "9g", "role": "君"},
+      {"herb_name": "连翘", "amount": "9g", "role": "君"},
+      {"herb_name": "竹叶", "amount": "6g", "role": "臣"},
+      {"herb_name": "荆芥", "amount": "6g", "role": "佐"},
+      {"herb_name": "牛蒡子", "amount": "6g", "role": "佐"},
+      {"herb_name": "薄荷", "amount": "6g", "role": "佐"},
+      {"herb_name": "甘草", "amount": "3g", "role": "使"}
+    ],
+    "functions": ["辛凉透表", "清热解毒"],
+    "indications": ["风热表证"],
+    "symptoms": ["发热", "微恶风寒", "无汗或有汗不畅", "头痛口渴", "咳嗽咽痛", "舌尖红", "苔薄白或微黄", "脉浮数"],
+    "usage": "水煎服，每日一剂，分两次温服。",
+    "explanation": "方中重用金银花、连翘辛凉透邪、清热解毒，共为君药；竹叶清心除烦，为臣药；荆芥、牛蒡子、薄荷疏散风热，助君药透表，为佐药；甘草调和诸药，为使药。全方辛凉宣泄、清解表热，为治温病初起风热表证的代表方。",
+    "contraindications": ["外感风寒者忌用", "脾胃虚寒者慎用"]
+  },
+  {
+    "name": "桑菊饮",
+    "pinyin": "sang ju yin",
+    "category": "解表剂",
+    "source": "《温病条辨》",
+    "composition": [
+      {"herb_name": "桑叶", "amount": "7.5g", "role": "君"},
+      {"herb_name": "菊花", "amount": "3g", "role": "君"},
+      {"herb_name": "杏仁", "amount": "6g", "role": "臣"},
+      {"herb_name": "连翘", "amount": "5g", "role": "臣"},
+      {"herb_name": "薄荷", "amount": "2.5g", "role": "佐"},
+      {"herb_name": "桔梗", "amount": "6g", "role": "佐"},
+      {"herb_name": "甘草", "amount": "2.5g", "role": "使"},
+      {"herb_name": "芦根", "amount": "6g", "role": "使"}
+    ],
+    "functions": ["疏风清热", "宣肺止咳"],
+    "indications": ["风热犯肺咳嗽"],
+    "symptoms": ["咳嗽", "身热不甚", "口渴", "微渴", "舌红苔薄黄", "脉浮数"],
+    "usage": "水煎服，每日一剂，分两次温服。",
+    "explanation": "方中桑叶、菊花轻清宣透，疏散上焦风热，共为君药；杏仁宣降肺气、止咳平喘，连翘清热解毒，为臣药；薄荷助发散，桔梗宣肺，为佐药；芦根清热生津，甘草调和诸药，为使药。全方疏风清热、宣肺止咳，为治风热咳嗽的常用方。",
+    "contraindications": ["风寒咳嗽者忌用"]
   }
 ]
