@@ -102,3 +102,24 @@ class GraphLink(BaseModel):
 class GraphResponse(BaseModel):
     nodes: List[GraphNode]
     links: List[GraphLink]
+
+
+# ═══════════════════════════════════════════════════════════════
+# 本地辨证
+# ═══════════════════════════════════════════════════════════════
+
+class SymptomDiagnoseRequest(BaseModel):
+    symptoms: list[str] = Field(..., min_length=1, description="症状标签列表")
+
+
+class SyndromeResult(BaseModel):
+    syndrome: str
+    confidence: float
+    matched: list[str]
+    formulas: list[str]
+    herbs: list[str]
+
+
+class SymptomDiagnoseResponse(BaseModel):
+    results: list[SyndromeResult]
+    ai_note: Optional[str] = None
