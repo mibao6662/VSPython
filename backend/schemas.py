@@ -104,6 +104,33 @@ class GraphResponse(BaseModel):
     links: List[GraphLink]
 
 
+class DegreeEntry(BaseModel):
+    name: str
+    label: str
+    degree: int
+    centrality: float
+
+
+class GraphStats(BaseModel):
+    node_counts: dict[str, int]
+    relation_counts: dict[str, int]
+    total_nodes: int
+    total_links: int
+    top_degree: List[DegreeEntry]
+
+
+class SimilarFormulaItem(BaseModel):
+    name: str
+    similarity: float
+    shared_herbs: List[str]
+
+
+class SimilarFormulaResponse(BaseModel):
+    formula: str
+    top_k: int
+    results: List[SimilarFormulaItem]
+
+
 # ═══════════════════════════════════════════════════════════════
 # 本地辨证
 # ═══════════════════════════════════════════════════════════════
