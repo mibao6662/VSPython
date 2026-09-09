@@ -9,7 +9,10 @@ from algorithms.graph_algo import (
     build_formula_herbs,
     clear_caches,
     compute_stats,
+    get_similar_formulas,
+    get_stats,
     jaccard,
+    load_graph,
     rank_similar,
     _jaccard_frozen,
 )
@@ -156,3 +159,74 @@ def test_rank_similar_excludes_self_and_zero():
 def test_rank_similar_unknown_formula_returns_empty():
     comps = {"四君子汤": frozenset({"人参", "白术", "茯苓", "甘草"})}
     assert rank_similar(comps, "不存在方剂") == []
+
+
+# ═══════════════════════════════════════════════════════════
+# DB → 轻量结构 读取层（用内存 SQLite，验证真实加载路径）
+# ═══════════════════════════════════════════════════════════
+
+def _seed_sqlite_graph():
+    """建一个内存 SQLite 图（2 方剂 + 8 中药 + 组成边），返回会话"""
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+
+    from database import Base
+    from models.knowledge import KgNode, KgLink
+
+    engine = create_engine("sqlite://")  # 内存库
+    Base.metadata.create_all(engine)
+    Session = sessionmaker(bind=engine)
+    db = Session()
+
+    herbs = ["人参", "白术", "茯苓", "甘草", "当归", "川芎", "白芍", "熟地黄"]
+    db.add_all([KgNode(name=n, label="herb") for n in herbs])
+    db.add_all([KgNode(name="四君子汤", label="formula"), KgNode(name="八珍汤", label="formula")])
+    db.commit()
+
+    ids = {node.name: node.id for node in db.query(KgNode).all()}
+
+    def link(src: str, tgt: str, rel: str):
+        db.add(KgLink(source_id=ids[src], target_id=ids[tgt], relation_type=rel))
+
+    for h in ["人参", "白术", "茯苓", "甘草"]:          # 四君子汤
+        link(h, "四君子汤", "组成药方（君）")
+    for h in herbs:                                     # 八珍汤 = 四君子 + 四物
+        link(h, "八珍汤", "组成药方（臣）")
+    db.commit()
+    return db
+
+
+def test_db_read_layer_load_stats_and_similar():
+    """覆盖 load_graph/get_stats/get_similar_formulas 的真实 DB 读取路径"""
+    clear_caches()
+    db = _seed_sqlite_graph()
+    try:
+        nodes, edges = load_graph(db)
+        assert len(nodes) == 10 and len(edges) == 12
+        assert nodes[1] == ("人参", "herb") or any(
+            n[0] == "人参" and n[1] == "herb" for n in nodes.values()
+        )
+
+        stats = get_stats(db)
+        assert stats["node_counts"]["formula"] == 2
+        assert stats["node_counts"]["herb"] == 8
+        assert stats["total_nodes"] == 10
+        assert stats["total_links"] == 12
+
+        res = get_similar_formulas(db, "四君子汤", top_k=1)
+        assert res is not None
+        assert res["results"][0]["name"] == "八珍汤"
+        assert res["results"][0]["similarity"] == 0.5
+    finally:
+        db.close()
+        clear_caches()
+
+
+def test_compute_stats_ignores_dangling_edge():
+    """悬空边（端点不在 nodes）不应 KeyError，度数只统计已存在节点"""
+    labels = {1: ("人参", "herb"), 2: ("甘草", "herb")}
+    edges = [(1, 2, "组成药方（君）"), (99, 1, "表现为")]  # 99 号节点不存在
+    stats = compute_stats(_make_graph(labels, edges)[0], edges)
+    degree_names = [d["name"] for d in stats["top_degree"]]
+    assert degree_names == ["人参", "甘草"]
+    assert stats["total_links"] == 2  # 关系数照常统计

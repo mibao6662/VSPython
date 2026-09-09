@@ -90,10 +90,13 @@ def compute_stats(
         relation_counts[rel] = relation_counts.get(rel, 0) + 1
 
     # 度中心度：无向度（出度 + 入度），归一化为 度数/(节点数-1)
+    # 防御：悬空边（端点不在 nodes 中）不参与计数，避免 KeyError → 500
     degree: dict[int, int] = {}
     for src, tgt, _rel in edges:
-        degree[src] = degree.get(src, 0) + 1
-        degree[tgt] = degree.get(tgt, 0) + 1
+        if src in nodes:
+            degree[src] = degree.get(src, 0) + 1
+        if tgt in nodes:
+            degree[tgt] = degree.get(tgt, 0) + 1
 
     total_nodes = len(nodes)
     denominator = max(total_nodes - 1, 1)
@@ -171,10 +174,8 @@ def _jaccard_frozen(a: frozenset[str], b: frozenset[str]) -> float:
     """Jaccard 相似度：共同元素数 / 总元素数（lru_cache 复用已算对）"""
     if not a or not b:
         return 0.0
-    union = len(a | b)
-    if union == 0:
-        return 0.0
-    return round(len(a & b) / union, 4)
+    # 两个非空集合的并集必 ≥ 1
+    return round(len(a & b) / len(a | b), 4)
 
 
 def jaccard(a: Iterable[str], b: Iterable[str]) -> float:

@@ -84,7 +84,7 @@ function GraphStatsPanel() {
 
       {/* 度中心度 Top */}
       <div className="border-t border-tcm-border pt-3">
-        <p className="text-xs font-medium text-tcm-brown mb-2">度中心度 Top {stats.top_degree.length}</p>
+        <p className="text-xs font-medium text-tcm-brown mb-2">度中心度 Top {Math.min(stats.top_degree.length, 5)}</p>
         <ul className="space-y-1.5">
           {stats.top_degree.slice(0, 5).map((d, i) => (
             <li key={d.name} className="flex items-center justify-between text-sm">
