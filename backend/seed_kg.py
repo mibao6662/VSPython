@@ -63,6 +63,16 @@ def seed_knowledge_graph():
         if symptom not in added:
             added[symptom] = "symptom"
 
+    # ── 4.5 补全方剂组成的 herb 节点 ──────────────────
+    # formulas.json 组成引用了 herbs.json 未收录的药（如生姜/大枣/杏仁），
+    # 若不为它们建节点，seed 会跳过这些「组成药方」边 → 方剂组成残缺。
+    # 只补节点、不改 herbs.json，避免影响 herbs 表/训练集规模。
+    for formula in formulas:
+        for ing in formula.get("composition", []):
+            name = ing.get("herb_name")
+            if name and name not in added:
+                added[name] = "herb"
+
     # ── 批量插入节点 ────────────────────────────────────
     for name, label in added.items():
         node = KgNode(name=name, label=label)
