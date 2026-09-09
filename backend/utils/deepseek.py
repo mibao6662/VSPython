@@ -141,10 +141,14 @@ async def chat_stream(messages: list[dict]) -> AsyncGenerator[dict, None]:
 
 # ── 非流式聊天（用于草药信息生成等一次性任务）───────────
 
-async def chat_complete(messages: list[dict]) -> dict:
+async def chat_complete(messages: list[dict], model: str | None = None) -> dict:
     """
     非流式对话 — 返回完整回复，包含思维链推理过程。
     自动重试 503 过载等可重试错误。
+
+    Args:
+        messages: 消息列表（支持 OpenAI 兼容的多模态 content 数组）
+        model: 使用的模型；默认 DEEPSEEK_MODEL，图片识别可传入 DEEPSEEK_VISION_MODEL
 
     Returns:
         {"content": str, "reasoning_content": str | None}
@@ -156,7 +160,7 @@ async def chat_complete(messages: list[dict]) -> dict:
     for attempt in range(MAX_RETRIES + 1):
         try:
             response = client.chat.completions.create(
-                model=DEEPSEEK_MODEL,
+                model=model or DEEPSEEK_MODEL,
                 messages=messages,
                 temperature=0.3,
             )

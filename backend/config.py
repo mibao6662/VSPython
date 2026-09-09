@@ -24,6 +24,10 @@ DATABASE_URL = os.getenv(
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
 DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
 DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-v4-pro")
+# 图片识别专用视觉模型（deepseek-v4-flash 等文本模型不支持图片输入）
+DEEPSEEK_VISION_MODEL = os.getenv(
+    "DEEPSEEK_VISION_MODEL", "deepseek-v4-flash-vision-exp"
+)
 
 # ── JWT ─────────────────────────────────────────────────
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "change-me-in-production")

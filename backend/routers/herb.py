@@ -10,7 +10,7 @@ from torchvision import transforms, models
 from PIL import Image
 import imagehash
 
-from config import UPLOAD_DIR, MAX_UPLOAD_SIZE_MB, MODEL_CACHE_DIR
+from config import UPLOAD_DIR, MAX_UPLOAD_SIZE_MB, MODEL_CACHE_DIR, DEEPSEEK_VISION_MODEL
 from database import get_db
 from models.herb import Herb
 from schemas import HerbRecognizeResponse, HerbDetail
@@ -64,35 +64,42 @@ def classify_herb_image(image_path: str) -> str | None:
 
 async def deepseek_identify_herb(image_path: str) -> str | None:
     """
-    调用 DeepSeek 看图识别草药（兼容不支持图片的 API）
-    当前用 base64 编码发送给 DeepSeek 尝试识别，
-    若 API 不支持图片则返回 None
+    调用 DeepSeek 视觉模型识别草药。
+
+    注意：对话模型（deepseek-v4-flash/pro）不支持图片，须用 DEEPSEEK_VISION_MODEL。
+    识别失败或给出「无法识别」类拒语时返回 None，触发手动输入兜底。
     """
     try:
         with open(image_path, "rb") as f:
             img_b64 = base64.b64encode(f.read()).decode()
 
-        # 尝试多模态识别
-        result = await chat_complete([
-            {
-                "role": "user",
-                "content": [
-                    {
-                        "type": "image_url",
-                        "image_url": {"url": f"data:image/jpeg;base64,{img_b64}"},
-                    },
-                    {
-                        "type": "text",
-                        "text": "这张图片中是什么中药？只回答中药名称，不要解释。",
-                    },
-                ],
-            }
-        ])
+        result = await chat_complete(
+            [
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "image_url",
+                            "image_url": {"url": f"data:image/jpeg;base64,{img_b64}"},
+                        },
+                        {
+                            "type": "text",
+                            "text": "这张图片中是什么中药？只回答中药名称，不要解释。",
+                        },
+                    ],
+                }
+            ],
+            model=DEEPSEEK_VISION_MODEL,
+        )
         name = result["content"].strip()
         # 清理输出
         for ch in "。，、\n：: ":
             name = name.replace(ch, "")
-        return name if name and len(name) <= 10 else None
+        # 拒语黑名单：视觉模型无法识别时可能回「无法识别/不知道」等，避免误当作新草药入库
+        refusal = {"无法识别", "不确定", "不知道", "看不清", "不认识", "无法查看"}
+        if not name or len(name) > 10 or name in refusal:
+            return None
+        return name
     except Exception as e:
         logger.warning(f"DeepSeek 图片识别失败: {e}")
         return None
