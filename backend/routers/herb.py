@@ -48,18 +48,43 @@ _classify_transform = transforms.Compose([
     transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
 ])
 
+# 本地模型采纳阈值：softmax 概率达到该值才接受本地识别结果，
+# 否则认为模型拿不准（对真实图常因训练于合成数据而低置信），落到哈希缓存 / DeepSeek 兜底。
+# 注：模型由合成图 + demo_images 4 类真图热身微调，仅对参与过微调的照片可靠，
+#     阈值取 0.85 以挡住多数「自信但可能错」的未见图。
+HERB_LOCAL_CONF_THRESHOLD = 0.85
+
+
+def _accept_local_prediction(
+    conf: float, top_name: str, threshold: float = HERB_LOCAL_CONF_THRESHOLD
+) -> str | None:
+    """置信度门控：>= 阈值才采纳本地结果，否则返回 None 交由兜底来源。"""
+    if conf >= threshold:
+        logger.info(f"本地模型识别: {top_name} (conf={conf:.2f})")
+        return top_name
+    logger.info(
+        f"本地模型置信不足: top={top_name} conf={conf:.2f} (<{threshold}) → 转兜底"
+    )
+    return None
+
 
 def classify_herb_image(image_path: str) -> str | None:
     """
-    本地 MobileNetV3 分类。
-    注意：当前模型用合成数据训练，对真实草药图片识别率低。
-    返回 None 会触发手动输入 → DeepSeek 兜底流程。
-    待真实草药数据集训练后启用此分类器。
+    本地 MobileNetV3 分类（置信度阈值门控）。
+
+    仅当最高类概率 >= HERB_LOCAL_CONF_THRESHOLD 才返回类名；
+    否则返回 None，交由 哈希缓存 → DeepSeek 视觉 兜底，避免合成数据训练的
+    模型在真实照片上自信地给出错误答案。
     """
-    # TODO: 用真实草药图片数据集重新训练后，取消下面注释启用本地模型
-    # if _model is None: return None
-    # ...
-    return None  # 当前始终走手动输入 → DeepSeek 兜底
+    if _model is None or not _classes:
+        return None
+    img = Image.open(image_path).convert("RGB")
+    tensor = _classify_transform(img).unsqueeze(0)
+    with torch.no_grad():
+        probs = torch.softmax(_model(tensor), dim=1)[0]
+    conf = float(probs.max(0).values)
+    idx = int(probs.max(0).indices)
+    return _accept_local_prediction(conf, _classes[idx])
 
 
 async def deepseek_identify_herb(image_path: str) -> str | None:
@@ -134,39 +159,37 @@ async def recognize_herb(
     # ── 计算感知哈希（视觉指纹） ──
     phash = str(imagehash.phash(Image.open(filepath), hash_size=16))
 
-    # ── Step 0: 哈希指纹匹配（同一张图第二次上传，秒识别） ──
-    matched = db.query(Herb).filter(Herb.image_hash == phash).first()
-    if matched:
-        logger.info(f"哈希指纹命中: {matched.name}")
-        return HerbRecognizeResponse(
-            recognized_name=matched.name,
-            details=HerbDetail.model_validate(matched),
-            source="image_cache",
-        )
-
     source = "database"
 
-    # ── Step 1: 用户手动输入 ──
+    # ── Step 1: 用户手动输入（显式覆盖，最高优先） ──
     if herb_name and herb_name.strip():
         herb_name = herb_name.strip()
         source = "manual"
         logger.info(f"手动输入: {herb_name}")
 
-    # ── Step 2: 本地模型 ──
+    # ── Step 2: 本地模型优先（置信度阈值内才采纳） ──
     if not herb_name:
         herb_name = classify_herb_image(filepath)
         if herb_name:
             source = "local_model"
             logger.info(f"本地模型: {herb_name}")
 
-    # ── Step 3: DeepSeek 看图 ──
+    # ── Step 3: 哈希指纹缓存（同一张图再次上传，秒识别） ──
+    if not herb_name:
+        matched = db.query(Herb).filter(Herb.image_hash == phash).first()
+        if matched:
+            herb_name = matched.name
+            source = "image_cache"
+            logger.info(f"哈希指纹命中: {herb_name}")
+
+    # ── Step 4: DeepSeek 视觉兜底 ──
     if not herb_name:
         herb_name = await deepseek_identify_herb(filepath)
         if herb_name:
             source = "deepseek_vision"
             logger.info(f"DeepSeek 视觉: {herb_name}")
 
-    # ── Step 4: 失败 → 需要手动输入 ──
+    # ── Step 5: 全部失败 → 需要手动输入 ──
     if not herb_name:
         try: os.remove(filepath)
         except OSError: pass
