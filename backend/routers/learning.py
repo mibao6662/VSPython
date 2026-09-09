@@ -4,6 +4,7 @@
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -79,12 +80,29 @@ def toggle_favorite(
         item_id=body.item_id,
     )
     db.add(fav)
-    db.flush()
-    add_trace(
-        db, "favorite", user_id=current_user.id,
-        target_type=body.item_type, target=body.item_name,
-    )
-    db.commit()
+    try:
+        db.flush()
+        add_trace(
+            db, "favorite", user_id=current_user.id,
+            target_type=body.item_type, target=body.item_name,
+        )
+        db.commit()
+    except IntegrityError:
+        # 并发双击竞态：另一请求已插入同一条 → 回滚并按「取消收藏」处理
+        db.rollback()
+        existing = (
+            db.query(Favorite)
+            .filter(
+                Favorite.user_id == current_user.id,
+                Favorite.item_type == body.item_type,
+                Favorite.item_name == body.item_name,
+            )
+            .first()
+        )
+        if existing is not None:
+            db.delete(existing)
+            db.commit()
+        return FavoriteToggleResponse(favorited=False, favorite=None)
     db.refresh(fav)
     return FavoriteToggleResponse(favorited=True, favorite=FavoriteResponse.model_validate(fav))
 

@@ -220,24 +220,21 @@ async def recognize_herb(
             image_hash=phash,
         )
         db.add(herb)
-        db.commit()
-        db.refresh(herb)
         logger.info(f"新草药入库: {herb_name} (hash={phash[:12]}...)")
     else:
         # 已存在 → 补充哈希指纹 + 路径
         herb.image_path = filepath
         if not herb.image_hash:
             herb.image_hash = phash
-        db.commit()
         logger.info(f"草药更新: {herb_name}")
 
-    # 登录用户记一条识别轨迹（供个人统计/数据大屏）
+    # 登录用户记一条识别轨迹；与入库/更新同一事务提交（原子）
     if current_user is not None:
         add_trace(
             db, "recognize", user_id=current_user.id,
             target_type="herb", target=herb.name,
         )
-        db.commit()
+    db.commit()
 
     return HerbRecognizeResponse(
         recognized_name=herb.name,
