@@ -150,3 +150,86 @@ class SyndromeResult(BaseModel):
 class SymptomDiagnoseResponse(BaseModel):
     results: list[SyndromeResult]
     ai_note: Optional[str] = None
+
+
+# ═══════════════════════════════════════════════════════════════
+# 学习中心（收藏 / 轨迹 / 个人统计）
+# ═══════════════════════════════════════════════════════════════
+
+FAVORITE_TYPES = ("herb", "formula", "syndrome")
+
+
+class FavoriteCreate(BaseModel):
+    item_type: str = Field(..., description="收藏类型: herb/formula/syndrome")
+    item_name: str = Field(..., min_length=1, max_length=100, description="对象名")
+    item_id: Optional[int] = Field(default=None, description="对象ID（可为空）")
+
+
+class FavoriteResponse(BaseModel):
+    id: int
+    item_type: str
+    item_name: str
+    item_id: Optional[int] = None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class FavoriteListResponse(BaseModel):
+    favorites: List[FavoriteResponse]
+    total: int
+
+
+class FavoriteToggleResponse(BaseModel):
+    favorited: bool
+    favorite: Optional[FavoriteResponse] = None
+
+
+class TraceResponse(BaseModel):
+    id: int
+    action: str
+    target_type: Optional[str] = None
+    target: Optional[str] = None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class UserStatsResponse(BaseModel):
+    favorites: int
+    consultations: int
+    diagnoses: int
+    recognitions: int
+    total_traces: int
+
+
+# ═══════════════════════════════════════════════════════════════
+# 数据大屏
+# ═══════════════════════════════════════════════════════════════
+
+class DailyTrendPoint(BaseModel):
+    date: str = Field(..., description="日期 YYYY-MM-DD")
+    consultations: int = 0
+    diagnoses: int = 0
+    recognitions: int = 0
+
+
+class HotItem(BaseModel):
+    name: str
+    count: int
+
+
+class DashboardResponse(BaseModel):
+    total_users: int
+    total_sessions: int
+    total_messages: int
+    total_nodes: int
+    total_links: int
+    node_counts: dict[str, int]
+    consultations: int
+    diagnoses: int
+    recognitions: int
+    trend: List[DailyTrendPoint]
+    hot_formulas: List[HotItem]
+    hot_herbs: List[HotItem]
+    hot_syndromes: List[HotItem]

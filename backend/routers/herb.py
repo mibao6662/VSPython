@@ -10,11 +10,14 @@ from torchvision import transforms, models
 from PIL import Image
 import imagehash
 
+from auth import get_current_user
 from config import UPLOAD_DIR, MAX_UPLOAD_SIZE_MB, MODEL_CACHE_DIR, DEEPSEEK_VISION_MODEL
 from database import get_db
 from models.herb import Herb
+from models.user import User
 from schemas import HerbRecognizeResponse, HerbDetail
 from utils.deepseek import generate_herb_info, chat_complete
+from utils.trace import add_trace
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -139,8 +142,9 @@ async def recognize_herb(
     file: UploadFile = File(..., description="草药图片文件"),
     herb_name: str | None = Form(None, description="手动输入草药名"),
     db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_current_user),
 ):
-    """上传草药图片 → 哈希指纹匹配 → 本地模型 → DeepSeek → 手动输入"""
+    """上传草药图片 → 本地模型 → 哈希缓存 → DeepSeek → 手动输入"""
     # ── 校验 ──
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(400, detail="请上传图片文件")
@@ -226,6 +230,14 @@ async def recognize_herb(
             herb.image_hash = phash
         db.commit()
         logger.info(f"草药更新: {herb_name}")
+
+    # 登录用户记一条识别轨迹（供个人统计/数据大屏）
+    if current_user is not None:
+        add_trace(
+            db, "recognize", user_id=current_user.id,
+            target_type="herb", target=herb.name,
+        )
+        db.commit()
 
     return HerbRecognizeResponse(
         recognized_name=herb.name,

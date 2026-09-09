@@ -5,6 +5,7 @@ from models.user import User
 from models.chat import ChatSession, ChatMessage
 from models.herb import Herb
 from models.knowledge import KgNode, KgLink
+from models.learning import Favorite, LearningTrace
 
 __all__ = [
     "User",
@@ -13,4 +14,6 @@ __all__ = [
     "Herb",
     "KgNode",
     "KgLink",
+    "Favorite",
+    "LearningTrace",
 ]

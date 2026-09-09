@@ -15,6 +15,7 @@ from models.user import User
 from models.chat import ChatSession, ChatMessage
 from auth import require_user
 from utils.deepseek import chat_stream
+from utils.trace import add_trace
 
 router = APIRouter()
 
@@ -89,9 +90,10 @@ async def send_message(
     if session.user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="无权访问此会话")
 
-    # 保存用户消息
+    # 保存用户消息（同时记一条问诊学习轨迹）
     user_msg = ChatMessage(session_id=body.session_id, sender="user", content=body.content)
     db.add(user_msg)
+    add_trace(db, "consult", user_id=current_user.id)
     db.commit()
     db.refresh(user_msg)
 

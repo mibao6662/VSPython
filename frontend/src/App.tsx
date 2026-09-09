@@ -5,6 +5,8 @@ import ConsultationPage from './pages/ConsultationPage'
 import HerbPage from './pages/HerbPage'
 import GraphPage from './pages/GraphPage'
 import SyndromePage from './pages/SyndromePage'
+import LearningPage from './pages/LearningPage'
+import DashboardPage from './pages/DashboardPage'
 
 export default function App() {
   return (
@@ -16,6 +18,8 @@ export default function App() {
           <Route path="/herb" element={<HerbPage />} />
           <Route path="/graph" element={<GraphPage />} />
           <Route path="/syndrome" element={<SyndromePage />} />
+          <Route path="/learning" element={<LearningPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="*" element={<Navigate to="/consultation" replace />} />
         </Route>
       </Routes>

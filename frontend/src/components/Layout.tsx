@@ -43,6 +43,12 @@ export default function Layout() {
             <Link to="/syndrome" className={navClass('/syndrome')}>
               🩺 辨证论治
             </Link>
+            <Link to="/learning" className={navClass('/learning')}>
+              📚 学习中心
+            </Link>
+            <Link to="/dashboard" className={navClass('/dashboard')}>
+              📊 数据大屏
+            </Link>
           </nav>
 
           {/* User area */}

@@ -73,12 +73,16 @@ from routers.chat import router as chat_router
 from routers.herb import router as herb_router
 from routers.kg import router as kg_router
 from routers.syndrome import router as syndrome_router
+from routers.learning import router as learning_router
+from routers.dashboard import router as dashboard_router
 
 app.include_router(auth_router, prefix="/api/auth", tags=["用户管理"])
 app.include_router(chat_router, prefix="/api/chat", tags=["智能问诊"])
 app.include_router(herb_router, prefix="/api/herb", tags=["草药识别"])
 app.include_router(kg_router, prefix="/api/kg", tags=["知识图谱"])
 app.include_router(syndrome_router, prefix="/api/syndrome", tags=["本地辨证"])
+app.include_router(learning_router, prefix="/api", tags=["学习中心"])
+app.include_router(dashboard_router, prefix="/api/dashboard", tags=["数据大屏"])
 
 
 # ── 直接运行入口 ────────────────────────────────────────
