@@ -2,6 +2,7 @@
 """DeepSeek API 服务 — 基于 OpenAI 兼容接口，带自动重试"""
 
 import asyncio
+import json
 import logging
 from typing import AsyncGenerator
 
@@ -33,6 +34,20 @@ Role: 你是一位资深的中医名家，拥有极其深厚的中医理论和�
    - 【经典推荐方剂】（需给出名字和详细组成中药）
    - 【煎服调护建议】
 5. 在对话中，请保持专业、温和、富有逻辑的中医行医风格。
+"""
+
+SYMPTOM_EXTRACTION_PROMPT = """
+你是一个症状标准化模块。请从医患对话中提取患者陈述的全部症状，
+并映射到给定的标准症状词表。
+
+【标准症状词表】（只能从中选择，不得自创、不得输出词表外的词）
+{vocab}
+
+要求：
+1. 只输出词表中存在的症状；
+2. 若患者用口语表达（如"怕冷"），选择语义最接近的标准症状（如"恶寒重"）；
+3. 严格输出 JSON 数组，不要任何解释，例如：["恶寒重", "无汗"]
+4. 对话中若没有症状信息，输出 []
 """
 
 HERB_GENERATION_PROMPT = """
@@ -184,6 +199,51 @@ async def chat_complete(messages: list[dict], model: str | None = None) -> dict:
 
     logger.error(f"DeepSeek 非流式请求重试 {MAX_RETRIES} 次后仍失败: {last_error}")
     raise last_error  # type: ignore[misc]
+
+
+# ── 症状抽取（供本地辨证引擎消费）───────────────────────
+
+def _parse_symptom_list(text: str, vocab_set: set[str]) -> list[str]:
+    """从模型输出中解析症状数组：截取 JSON、过滤词表外项、去重。
+
+    纯函数，便于单测。任何解析失败均返回空列表（调用方据此降级）。
+    """
+    start, end = text.find("["), text.rfind("]")
+    if start == -1 or end == -1 or end < start:
+        return []
+    try:
+        raw = json.loads(text[start:end + 1])
+    except (ValueError, TypeError):
+        return []
+    # 注：截取范围必以 [ 开头、] 结尾，解析成功即为 list，无需再判类型
+
+    seen: set[str] = set()
+    out: list[str] = []
+    for item in raw:
+        if isinstance(item, str) and item in vocab_set and item not in seen:
+            seen.add(item)
+            out.append(item)
+    return out
+
+
+async def extract_symptoms(messages: list[dict], vocab: list[str]) -> list[str]:
+    """从对话中抽取标准症状标签（LLM 抽取，约束到给定词表）。
+
+    注意：此处的大模型只做"抽取/翻译"，不做辨证推理。
+    调用或解析失败时返回空列表，由调用方跳过后续步骤，不影响对话主流程。
+    """
+    convo = "\n".join(
+        f"{m.get('role', 'user')}: {m.get('content', '')}" for m in messages
+    )
+    prompt = SYMPTOM_EXTRACTION_PROMPT.format(vocab="、".join(vocab))
+    try:
+        result = await chat_complete(
+            [{"role": "user", "content": f"{prompt}\n\n【对话内容】\n{convo}"}]
+        )
+    except Exception as e:
+        logger.warning(f"症状抽取调用失败: {e}")
+        return []
+    return _parse_symptom_list(result.get("content", ""), set(vocab))
 
 
 async def generate_herb_info(herb_name: str) -> dict:
