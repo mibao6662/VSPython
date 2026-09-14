@@ -115,7 +115,7 @@ git commit -m "feat(syndrome): export standard symptom vocabulary from rules"
 **Interfaces:**
 - Consumes: `utils.deepseek.chat_complete(messages, model=None) -> dict`（已存在，返回 `{"content": str, "reasoning_content": str|None}`）
 - Produces:
-  - `utils.deepseek.extract_symptoms(messages: list[dict], vocab: list[str]) -> list[str]`（async）
+  - `utils.deepseek.extract_symptoms(messages: list[dict], vocab: list[str]) -> list[str] | None`（async；**三态**：`None`=抽取失败、`[]`=成功但无症状、非空=命中标签）
   - `utils.deepseek._parse_symptom_list(text: str, vocab_set: set[str]) -> list[str]`（纯函数，供测试）
 
 - [ ] **Step 1: 写失败测试**
@@ -227,11 +227,17 @@ def _parse_symptom_list(text: str, vocab_set: set[str]) -> list[str]:
     return out
 
 
-async def extract_symptoms(messages: list[dict], vocab: list[str]) -> list[str]:
+async def extract_symptoms(
+    messages: list[dict], vocab: list[str]
+) -> list[str] | None:
     """从对话中抽取标准症状标签（LLM 抽取，约束到给定词表）。
 
     注意：此处的大模型只做"抽取/翻译"，不做辨证推理。
-    调用或解析失败时返回空列表，由调用方跳过后续步骤，不影响对话主流程。
+
+    返回值是三态契约，调用方据此区分「失败」与「成功但无症状」：
+      - None  → 抽取失败（调用方应跳过 syndrome 事件，前端保留上次结果）
+      - []    → 抽取成功，但对话中确实没有症状信息
+      - [...] → 抽取成功，命中词表内的症状标签
     """
     convo = "\n".join(
         f"{m.get('role', 'user')}: {m.get('content', '')}" for m in messages
@@ -243,7 +249,7 @@ async def extract_symptoms(messages: list[dict], vocab: list[str]) -> list[str]:
         )
     except Exception as e:
         logger.warning(f"症状抽取调用失败: {e}")
-        return []
+        return None
     return _parse_symptom_list(result.get("content", ""), set(vocab))
 ```
 
@@ -472,6 +478,13 @@ app.dependency_overrides[get_db] = _override_get_db
 client = TestClient(app)
 
 
+@pytest.fixture(autouse=True)
+def _patch_stream_session(monkeypatch):
+    """SSE 流式落库走的是 routers.chat 的模块级 SessionLocal，
+    必须一并指向测试库，否则测试会写入真实 MySQL。"""
+    monkeypatch.setattr(chat_router, "SessionLocal", SessionLocal)
+
+
 @pytest.fixture()
 def token():
     username = f"chat_{uuid.uuid4().hex[:10]}"
@@ -551,8 +564,53 @@ def test_extraction_failure_does_not_break_chat(monkeypatch, token):
     assert r.status_code == 200, r.text
     assert '"type": "content"' in r.text
     assert '"type": "done"' in r.text
+    # 抽取失败时不得推送 syndrome 事件（前端应保留上次结果）
+    assert '"type": "syndrome"' not in r.text
     # 提示词退化为"继续追问"分支
     assert "尚未得出明确结论" in captured["system_prompt"]
+
+
+def test_extraction_returning_none_suppresses_syndrome_event(monkeypatch, token):
+    """真实降级路径：extract_symptoms 内部捕获异常并返回 None（不抛出）"""
+    captured: dict = {}
+
+    async def _returns_none(messages, vocab):
+        return None
+
+    monkeypatch.setattr(chat_router, "extract_symptoms", _returns_none)
+    monkeypatch.setattr(chat_router, "chat_stream", _fake_stream_factory(captured))
+
+    sid = _make_session(token)
+    r = client.post(
+        "/api/chat/message",
+        json={"session_id": sid, "content": "你好"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert r.status_code == 200, r.text
+    assert '"type": "syndrome"' not in r.text
+    assert '"type": "content"' in r.text
+    assert '"type": "done"' in r.text
+
+
+def test_empty_but_successful_extraction_still_emits_event(monkeypatch, token):
+    """抽取成功但确实无症状（[]）→ 仍应推送 syndrome 事件（前端显示空态而非保留旧值）"""
+    captured: dict = {}
+
+    async def _returns_empty(messages, vocab):
+        return []
+
+    monkeypatch.setattr(chat_router, "extract_symptoms", _returns_empty)
+    monkeypatch.setattr(chat_router, "chat_stream", _fake_stream_factory(captured))
+
+    sid = _make_session(token)
+    r = client.post(
+        "/api/chat/message",
+        json={"session_id": sid, "content": "今天天气不错"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert r.status_code == 200, r.text
+    assert '"type": "syndrome"' in r.text
+    assert '"symptoms": []' in r.text
 
 
 def test_no_match_injects_undetermined_prompt(monkeypatch, token):
@@ -596,13 +654,16 @@ from algorithms.syndrome import symptom_vocabulary, classify_symptoms
 
 ```python
     # ── 本地辨证：抽取症状 → 规则匹配 → 构造带结论的系统提示词 ──
+    # 三态契约：None=抽取失败（不推送 syndrome 事件，前端保留上次结果）
+    #           []=成功但无症状；[...]=命中标签
     # 抽取失败不影响对话主流程；此处再兜一层，确保路由不会被拖垮
+    symptoms: list[str] | None = None
     try:
         vocab = symptom_vocabulary()
         symptoms = await extract_symptoms(messages, vocab)
     except Exception as e:
         logger.warning(f"症状抽取环节异常，跳过本地辨证: {e}")
-        symptoms = []
+        symptoms = None
     results = classify_symptoms(symptoms) if symptoms else []
     local_dx = results[0] if results else None
     system_prompt = build_consultation_prompt(local_dx)
@@ -615,8 +676,9 @@ from algorithms.syndrome import symptom_vocabulary, classify_symptoms
         # Bug fix 1: 创建独立 DB 会话，不依赖外层已关闭的 session
         stream_db = SessionLocal()
         try:
-            # 先推送本地辨证结果（前端侧栏据此实时更新）
-            yield f"data: {json.dumps({'type': 'syndrome', 'symptoms': symptoms, 'candidates': results}, ensure_ascii=False)}\n\n"
+            # 仅在抽取成功时推送（symptoms is None 表示抽取失败 → 前端保留上次结果）
+            if symptoms is not None:
+                yield f"data: {json.dumps({'type': 'syndrome', 'symptoms': symptoms, 'candidates': results}, ensure_ascii=False)}\n\n"
 
             full_content = ""
             reasoning_parts: list[str] = []
@@ -637,7 +699,7 @@ logger = logging.getLogger(__name__)
 - [ ] **Step 4: 运行测试确认通过**
 
 Run: `cd backend && python -m pytest tests/test_chat_syndrome_api.py -v`
-Expected: 3 passed
+Expected: 5 passed
 
 再跑全量回归：`cd backend && python -m pytest tests -q`
 Expected: 0 failed
