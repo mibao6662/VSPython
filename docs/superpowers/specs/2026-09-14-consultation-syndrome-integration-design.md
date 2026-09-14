@@ -104,7 +104,11 @@
 | `algorithms/syndrome.py` | 新增 `symptom_vocabulary() -> list[str]`：从规则表特征并集推导去重词表（60 项）。**保持该模块不依赖大模型**，维持纯本地与可单测性 |
 | `utils/deepseek.py` | ① 新增 `extract_symptoms(messages, vocab) -> list[str]`；② 将常量 `TCM_CONSULTATION_PROMPT` 改造为 `build_consultation_prompt(local_diagnosis) -> str`，动态注入本地结论；③ `chat_stream()` 增加 `system_prompt` 参数以接收构造好的提示词（原实现内部固定引用常量） |
 | `routers/chat.py` | `send_message` 串联「抽取 → 辨证 → 构造提示词 → 推送 syndrome 事件 → 流式生成」；SSE 增加 `syndrome` 事件类型 |
-| `schemas.py` | 新增抽取结果与 syndrome 事件的模型定义 |
+
+> **实现期修正**：初稿曾列出「`schemas.py` 新增抽取结果与 syndrome 事件模型」。经核对，
+> 本项目的 SSE 事件一律以裸 dict + `json.dumps` 构造（现有 `content`/`done`/`error` 事件均如此），
+> 不经 Pydantic 校验；且抽取结果属内部中间数据、不构成对外 API 响应。
+> 因此**不新增 schema 定义**，以与现有模式保持一致（YAGNI）。
 
 ### 4.2 分层原则
 
