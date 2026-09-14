@@ -85,7 +85,6 @@ export default function ConsultationPage() {
     setStreamingText('');
     streamingRef.current = '';
     setIsStreaming(true);
-    setSyndromeHint(null);
 
     abortRef.current = chatApi.sendMessageStream(
       session.id,
