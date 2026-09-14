@@ -59,3 +59,15 @@ def classify_symptoms(symptoms: list[str]) -> list[dict]:
     # 按置信度降序，同分稳定
     results.sort(key=lambda x: x["confidence"], reverse=True)
     return results
+
+
+def symptom_vocabulary() -> list[str]:
+    """从规则表特征并集导出标准症状词表（去重、升序）。
+
+    供症状抽取提示词作为约束词表使用。纯本地，不依赖网络。
+    底层 load_rules() 已带模块级缓存，此处仅做 60 项集合运算，无需再缓存。
+    """
+    vocab: set[str] = set()
+    for rule in load_rules():
+        vocab.update(rule["features"])
+    return sorted(vocab)
