@@ -3,8 +3,9 @@ import { useAuth } from '../hooks/useAuth';
 import SessionList from '../components/SessionList';
 import ChatWindow from '../components/ChatWindow';
 import ChatInput from '../components/ChatInput';
+import SyndromeHintPanel from '../components/SyndromeHintPanel';
 import * as chatApi from '../api/chat';
-import type { Message, Session } from '../api/chat';
+import type { Message, Session, SyndromeEvent } from '../api/chat';
 
 export default function ConsultationPage() {
   const { isLoggedIn } = useAuth();
@@ -14,6 +15,7 @@ export default function ConsultationPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [streamingText, setStreamingText] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
+  const [syndromeHint, setSyndromeHint] = useState<SyndromeEvent | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   // 用 ref 持有 activeSession 避免 SSE 回调中的闭包过期问题
   const sessionRef = useRef<Session | null>(null);
@@ -40,6 +42,7 @@ export default function ConsultationPage() {
     setStreamingText('');
     streamingRef.current = '';
     setIsStreaming(false);
+    setSyndromeHint(null);
     try {
       const msgs = await chatApi.getMessages(s.id);
       setMessages(msgs);
@@ -61,6 +64,7 @@ export default function ConsultationPage() {
       setStreamingText('');
       streamingRef.current = '';
       setIsStreaming(false);
+      setSyndromeHint(null);
     } catch {
       alert('创建会话失败');
     }
@@ -81,6 +85,7 @@ export default function ConsultationPage() {
     setStreamingText('');
     streamingRef.current = '';
     setIsStreaming(true);
+    setSyndromeHint(null);
 
     abortRef.current = chatApi.sendMessageStream(
       session.id,
@@ -118,7 +123,8 @@ export default function ConsultationPage() {
         setStreamingText('');
         setIsStreaming(false);
         alert('AI 回复失败: ' + err);
-      }
+      },
+      (e) => setSyndromeHint(e)
     );
   }, []);
 
@@ -133,7 +139,7 @@ export default function ConsultationPage() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-56px-32px)]">
+    <div className="flex flex-col lg:flex-row lg:h-[calc(100vh-56px-32px)]">
       <SessionList
         activeId={activeSession?.id ?? null}
         onSelect={handleSelectSession}
@@ -159,6 +165,7 @@ export default function ConsultationPage() {
           </div>
         )}
       </div>
+      {activeSession && <SyndromeHintPanel data={syndromeHint} />}
     </div>
   );
 }
