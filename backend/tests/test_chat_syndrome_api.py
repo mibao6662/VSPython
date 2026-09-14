@@ -120,6 +120,8 @@ def test_extraction_failure_does_not_break_chat(monkeypatch, token):
     assert r.status_code == 200, r.text
     assert '"type": "content"' in r.text
     assert '"type": "done"' in r.text
+    # 抽取失败不推送 syndrome，前端侧栏保留上次结果
+    assert '"type": "syndrome"' not in r.text
     # 提示词退化为"继续追问"分支
     assert "尚未得出明确结论" in captured["system_prompt"]
 
@@ -141,3 +143,49 @@ def test_no_match_injects_undetermined_prompt(monkeypatch, token):
         headers={"Authorization": f"Bearer {token}"},
     )
     assert "尚未得出明确结论" in captured["system_prompt"]
+
+
+def test_extraction_returning_none_suppresses_syndrome_event(monkeypatch, token):
+    """抽取返回 None（真实失败路径：函数内部吞掉异常）时，不应推送 syndrome"""
+    captured: dict = {}
+
+    async def _fake_extract(messages, vocab):
+        return None
+
+    monkeypatch.setattr(chat_router, "extract_symptoms", _fake_extract)
+    monkeypatch.setattr(chat_router, "chat_stream", _fake_stream_factory(captured))
+
+    sid = _make_session(token)
+    r = client.post(
+        "/api/chat/message",
+        json={"session_id": sid, "content": "你好"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert r.status_code == 200, r.text
+    assert '"type": "syndrome"' not in r.text
+    assert '"type": "content"' in r.text
+    assert '"type": "done"' in r.text
+    assert "尚未得出明确结论" in captured["system_prompt"]
+
+
+def test_empty_but_successful_extraction_still_emits_event(monkeypatch, token):
+    """抽取成功但无症状（[]）与抽取失败不同：仍应推送带空列表的 syndrome"""
+    captured: dict = {}
+
+    async def _fake_extract(messages, vocab):
+        return []
+
+    monkeypatch.setattr(chat_router, "extract_symptoms", _fake_extract)
+    monkeypatch.setattr(chat_router, "chat_stream", _fake_stream_factory(captured))
+
+    sid = _make_session(token)
+    r = client.post(
+        "/api/chat/message",
+        json={"session_id": sid, "content": "随便说说"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert r.status_code == 200, r.text
+    assert '"type": "syndrome"' in r.text
+    assert '"symptoms": []' in r.text
+    assert '"candidates": []' in r.text
+    assert '"type": "done"' in r.text

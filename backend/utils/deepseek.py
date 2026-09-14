@@ -270,11 +270,16 @@ def _parse_symptom_list(text: str, vocab_set: set[str]) -> list[str]:
     return out
 
 
-async def extract_symptoms(messages: list[dict], vocab: list[str]) -> list[str]:
+async def extract_symptoms(messages: list[dict], vocab: list[str]) -> list[str] | None:
     """从对话中抽取标准症状标签（LLM 抽取，约束到给定词表）。
 
     注意：此处的大模型只做"抽取/翻译"，不做辨证推理。
-    调用或解析失败时返回空列表，由调用方跳过后续步骤，不影响对话主流程。
+
+    返回值有三态，调用方据此区分"失败"与"确实无症状"：
+    - None：抽取过程失败（调用异常）。调用方应跳过本地辨证，且不推送 syndrome 事件，
+      让前端侧栏保留上一次结果。
+    - []：抽取成功，但对话中确实没有命中词表的症状。
+    - [...]：命中若干标准症状标签。
     """
     convo = "\n".join(
         f"{m.get('role', 'user')}: {m.get('content', '')}" for m in messages
@@ -286,7 +291,7 @@ async def extract_symptoms(messages: list[dict], vocab: list[str]) -> list[str]:
         )
     except Exception as e:
         logger.warning(f"症状抽取调用失败: {e}")
-        return []
+        return None
     return _parse_symptom_list(result.get("content", ""), set(vocab))
 
 

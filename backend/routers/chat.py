@@ -114,12 +114,14 @@ async def send_message(
 
     # ── 本地辨证：抽取症状 → 规则匹配 → 构造带结论的系统提示词 ──
     # 抽取失败不影响对话主流程；此处再兜一层，确保路由不会被拖垮
+    # symptoms 三态：None=抽取失败（不推送 syndrome，侧栏保留上次结果），[]=成功但无症状
+    symptoms: list[str] | None = None
     try:
         vocab = symptom_vocabulary()
         symptoms = await extract_symptoms(messages, vocab)
     except Exception as e:
         logger.warning(f"症状抽取环节异常，跳过本地辨证: {e}")
-        symptoms = []
+        symptoms = None
     results = classify_symptoms(symptoms) if symptoms else []
     local_dx = results[0] if results else None
     system_prompt = build_consultation_prompt(local_dx)
@@ -129,7 +131,9 @@ async def send_message(
         stream_db = SessionLocal()
         try:
             # 先推送本地辨证结果（前端侧栏据此实时更新）
-            yield f"data: {json.dumps({'type': 'syndrome', 'symptoms': symptoms, 'candidates': results}, ensure_ascii=False)}\n\n"
+            # 抽取失败时不推送，避免前端把侧栏清空；保留上一次结果
+            if symptoms is not None:
+                yield f"data: {json.dumps({'type': 'syndrome', 'symptoms': symptoms, 'candidates': results}, ensure_ascii=False)}\n\n"
 
             full_content = ""
             reasoning_parts: list[str] = []
