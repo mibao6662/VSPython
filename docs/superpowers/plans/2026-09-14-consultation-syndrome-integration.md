@@ -160,8 +160,10 @@ def test_returns_empty_on_malformed_json():
     assert _parse_symptom_list('["恶寒重",', VOCAB) == []
 
 
-def test_returns_empty_on_non_list_json():
+def test_returns_empty_when_no_json_array():
+    """文本中根本没有 JSON 数组时返回空列表"""
     assert _parse_symptom_list('{"a": 1}', VOCAB) == []
+    assert _parse_symptom_list("好的，没有症状。", VOCAB) == []
 
 
 def test_ignores_non_string_items():
@@ -214,8 +216,7 @@ def _parse_symptom_list(text: str, vocab_set: set[str]) -> list[str]:
         raw = json.loads(text[start:end + 1])
     except (ValueError, TypeError):
         return []
-    if not isinstance(raw, list):
-        return []
+    # 注：截取范围必以 [ 开头、] 结尾，解析成功即为 list，无需再判类型
 
     seen: set[str] = set()
     out: list[str] = []
