@@ -50,6 +50,44 @@ SYMPTOM_EXTRACTION_PROMPT = """
 4. 对话中若没有症状信息，输出 []
 """
 
+# ── 本地辨证结论块（注入系统提示词，强制 AI 只做表达）─────────
+_LOCAL_DX_BLOCK = """
+【本地辨证引擎结论】
+当前证型：{syndrome}（置信度 {confidence}）
+命中症状：{matched}
+推荐方剂：{formulas}
+常用中药：{herbs}
+
+【重要约束】
+上述结论由本地规则引擎给出。你不得自行诊断或更改证型与方剂，
+只能依据该结论组织语言，生成规范的中医辨证论治报告。
+"""
+
+_NO_LOCAL_DX_BLOCK = """
+【本地辨证引擎结论】
+尚未得出明确结论。请继续按"望闻问切"的顺序询问，以收集更多信息。
+"""
+
+
+def build_consultation_prompt(local_diagnosis: dict | None) -> str:
+    """构造本轮系统提示词 = 基础人格与交互规范 + 本地辨证结论约束块。
+
+    local_diagnosis 为 None（本地引擎无匹配）时，注入"继续追问"措辞，
+    使多轮问诊行为由算法状态自然驱动。
+    """
+    if local_diagnosis is None:
+        block = _NO_LOCAL_DX_BLOCK
+    else:
+        block = _LOCAL_DX_BLOCK.format(
+            syndrome=local_diagnosis["syndrome"],
+            confidence=f"{round(local_diagnosis['confidence'] * 100)}%",
+            matched="、".join(local_diagnosis.get("matched", [])),
+            formulas="、".join(local_diagnosis.get("formulas", [])),
+            herbs="、".join(local_diagnosis.get("herbs", [])),
+        )
+    return TCM_CONSULTATION_PROMPT + block
+
+
 HERB_GENERATION_PROMPT = """
 你是一位资深的中药学家。请为以下中草药生成规范的结构化信息。
 
@@ -99,10 +137,16 @@ async def _retry_delay(attempt: int) -> float:
 
 # ── 流式聊天（用于模拟问诊）─────────────────────────────
 
-async def chat_stream(messages: list[dict]) -> AsyncGenerator[dict, None]:
+async def chat_stream(
+    messages: list[dict], system_prompt: str | None = None
+) -> AsyncGenerator[dict, None]:
     """
     流式对话 — 逐 chunk 产出回复文本和思维链推理。
     自动重试 503 过载等可重试错误。
+
+    Args:
+        messages: 对话消息列表
+        system_prompt: 系统提示词；为 None 时使用基础提示词（保持旧行为）
 
     Yields:
         {"type": "content", "text": str}  或  {"type": "reasoning", "text": str}
@@ -110,7 +154,7 @@ async def chat_stream(messages: list[dict]) -> AsyncGenerator[dict, None]:
     client = get_deepseek_client()
 
     full_messages = [
-        {"role": "system", "content": TCM_CONSULTATION_PROMPT},
+        {"role": "system", "content": system_prompt or TCM_CONSULTATION_PROMPT},
         *messages,
     ]
 
