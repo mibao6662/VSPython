@@ -3,6 +3,7 @@
 
 import asyncio
 import json
+import logging
 from typing import AsyncGenerator
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -14,10 +15,12 @@ from database import get_db, SessionLocal
 from models.user import User
 from models.chat import ChatSession, ChatMessage
 from auth import require_user
-from utils.deepseek import chat_stream
+from utils.deepseek import chat_stream, extract_symptoms, build_consultation_prompt
 from utils.trace import add_trace
+from algorithms.syndrome import symptom_vocabulary, classify_symptoms
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 # ═══════════════════════════════════════════════════════
@@ -109,14 +112,29 @@ async def send_message(
         for msg in history
     ]
 
+    # ── 本地辨证：抽取症状 → 规则匹配 → 构造带结论的系统提示词 ──
+    # 抽取失败不影响对话主流程；此处再兜一层，确保路由不会被拖垮
+    try:
+        vocab = symptom_vocabulary()
+        symptoms = await extract_symptoms(messages, vocab)
+    except Exception as e:
+        logger.warning(f"症状抽取环节异常，跳过本地辨证: {e}")
+        symptoms = []
+    results = classify_symptoms(symptoms) if symptoms else []
+    local_dx = results[0] if results else None
+    system_prompt = build_consultation_prompt(local_dx)
+
     async def event_stream() -> AsyncGenerator[str, None]:
         # Bug fix 1: 创建独立 DB 会话，不依赖外层已关闭的 session
         stream_db = SessionLocal()
         try:
+            # 先推送本地辨证结果（前端侧栏据此实时更新）
+            yield f"data: {json.dumps({'type': 'syndrome', 'symptoms': symptoms, 'candidates': results}, ensure_ascii=False)}\n\n"
+
             full_content = ""
             reasoning_parts: list[str] = []
 
-            async for chunk in chat_stream(messages):
+            async for chunk in chat_stream(messages, system_prompt):
                 if chunk["type"] == "content":
                     full_content += chunk["text"]
                     yield f"data: {json.dumps({'type': 'content', 'text': chunk['text']}, ensure_ascii=False)}\n\n"
