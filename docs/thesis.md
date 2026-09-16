@@ -26,7 +26,7 @@ Traditional Chinese Medicine (TCM) syndrome differentiation is an abstract theor
 
 The system adopts a front-end/back-end separated architecture. The back end is built with Python and FastAPI, storing data in MySQL; the front end is a single-page application built with React and TypeScript, using ECharts for knowledge graph and dashboard visualization. Five functional modules are implemented: (1) AI-simulated consultation based on a large language model, in which the syndrome and formula conclusions are produced by the local rule engine and injected into the system prompt, the model serving only as a natural-language expression layer; (2) a local rule-based syndrome differentiation engine that works offline; (3) a knowledge graph over symptoms, syndromes, formulas and herbs, with graph statistics and a Jaccard-similarity-based formula recommendation algorithm; (4) herb image recognition using MobileNetV3-Small with confidence gating and multi-level fallback; (5) a learning center and data dashboard.
 
-The design follows a "local-first, model-assisted" principle: core capabilities run without Internet access, while the large language model serves only as an expression and fallback layer, ensuring usability, interpretability and demonstration reliability. Test results show that all 54 back-end unit tests pass, 19 API endpoints pass functional and exception-path acceptance, and front-end type checking reports no errors.
+The design follows a "local-first, model-assisted" principle: core capabilities run without Internet access, while the large language model serves only as an expression and fallback layer, ensuring usability, interpretability and demonstration reliability. Test results show that all 58 back-end unit tests pass, 19 API endpoints pass functional and exception-path acceptance, and front-end type checking reports no errors.
 
 **Keywords**: TCM education; syndrome differentiation; knowledge graph; similarity algorithm; transfer learning; large language model
 
@@ -588,7 +588,7 @@ backend/
 | 前端类型检查 | — | **0 错误** |
 | 界面人工验收 | 7 个页面 | **无异常**（问诊页本轮新增的界面项中有 2 项尚待人工确认，见 7.4 节） |
 
-后端单元测试覆盖辨证引擎、规则库一致性、图算法（相似度计算、统计、边界情况、缓存命中）、识别门控、学习中心等模块，并对空输入、无匹配、悬空引用、越界参数等边界情况进行了验证。其中 22 项用例为 5.4 节集成工作新增，覆盖症状词表导出（4 项）、症状抽取解析与过滤（8 项）、系统提示词构造（5 项）以及问诊 SSE 事件序列与抽取失败降级（5 项）。
+后端单元测试覆盖辨证引擎、规则库一致性、图算法（相似度计算、统计、边界情况、缓存命中）、识别门控、学习中心等模块，并对空输入、无匹配、悬空引用、越界参数等边界情况进行了验证。其中 26 项用例为 5.4 节集成工作新增，覆盖症状词表导出（4 项）、症状抽取（12 项，含解析与词表过滤、三态契约两端、超时兜底、输入仅取患者本人发言）、系统提示词构造（5 项）以及问诊 SSE 事件序列与抽取失败降级（5 项）。
 
 接口层面另以真实大语言模型和真实多轮问诊对集成进行了端到端验收，验证了 `syndrome` 事件先于 `content`、口语症状可正确抽取、置信度随症状累积推进、以及报告引用本地所选方剂等结论，详见 5.4.5 节与《测试报告》4.2 节。
 
