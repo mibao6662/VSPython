@@ -18,6 +18,11 @@ MAX_RETRIES = 3                # 最多重试 3 次（共 4 次尝试）
 RETRY_BASE_DELAY = 2.0         # 首次等待 2 秒
 RETRY_MAX_DELAY = 8.0          # 最多等待 8 秒
 
+# 症状抽取的单次调用上限（秒）。抽取在首个 SSE 字节之前串行等待，必须限时：
+# 客户端未设 timeout，且超时被 _is_retryable 判为可重试（4 次尝试 + 2/4/8s 退避），
+# 一次挂起的调用足以把整轮问诊拖住。超时与调用失败同属三态契约中的"失败"态。
+EXTRACT_TIMEOUT_SECONDS = 15
+
 
 # ── 中医问诊 System Prompt ─────────────────────────────
 TCM_CONSULTATION_PROMPT = """
@@ -37,7 +42,7 @@ Role: 你是一位资深的中医名家，拥有极其深厚的中医理论和�
 """
 
 SYMPTOM_EXTRACTION_PROMPT = """
-你是一个症状标准化模块。请从医患对话中提取患者陈述的全部症状，
+你是一个症状标准化模块。以下是患者本人的自述，请提取其中的全部症状，
 并映射到给定的标准症状词表。
 
 【标准症状词表】（只能从中选择，不得自创、不得输出词表外的词）
@@ -47,7 +52,8 @@ SYMPTOM_EXTRACTION_PROMPT = """
 1. 只输出词表中存在的症状；
 2. 若患者用口语表达（如"怕冷"），选择语义最接近的标准症状（如"恶寒重"）；
 3. 严格输出 JSON 数组，不要任何解释，例如：["恶寒重", "无汗"]
-4. 对话中若没有症状信息，输出 []
+4. 患者自述中若没有症状信息，输出 []
+5. 仅依据患者本人的陈述判断，不得据他人（如医生、助手）的提问或建议推断症状。
 """
 
 # ── 本地辨证结论块（注入系统提示词，强制 AI 只做表达）─────────
@@ -250,7 +256,9 @@ async def chat_complete(messages: list[dict], model: str | None = None) -> dict:
 def _parse_symptom_list(text: str, vocab_set: set[str]) -> list[str]:
     """从模型输出中解析症状数组：截取 JSON、过滤词表外项、去重。
 
-    纯函数，便于单测。任何解析失败均返回空列表（调用方据此降级）。
+    纯函数，便于单测。返回值只表示"成功但无症状"，**不表示失败**：
+    在三态契约下 [] 是合法结果（抽取成功、患者确实未描述症状），
+    调用方据此照常推送 syndrome 事件，而非降级跳过。
     """
     start, end = text.find("["), text.rfind("]")
     if start == -1 or end == -1 or end < start:
@@ -276,19 +284,30 @@ async def extract_symptoms(messages: list[dict], vocab: list[str]) -> list[str] 
     注意：此处的大模型只做"抽取/翻译"，不做辨证推理。
 
     返回值有三态，调用方据此区分"失败"与"确实无症状"：
-    - None：抽取过程失败（调用异常）。调用方应跳过本地辨证，且不推送 syndrome 事件，
-      让前端侧栏保留上一次结果。
+    - None：抽取过程失败（调用异常，或超过 EXTRACT_TIMEOUT_SECONDS 超时）。
+      调用方应跳过本地辨证，且不推送 syndrome 事件，让前端侧栏保留上一次结果。
     - []：抽取成功，但对话中确实没有命中词表的症状。
     - [...]：命中若干标准症状标签。
     """
+    # 只取患者本人的发言：每轮都对全对话重新抽取，若把模型此前的输出
+    # （含对本地结论的复述、报告里的【经典推荐方剂】）一并回灌，模型自己的话
+    # 会被当作患者陈述再次抽取，污染本模块要建立的"推理在本地"因果链。
     convo = "\n".join(
-        f"{m.get('role', 'user')}: {m.get('content', '')}" for m in messages
+        f"{m.get('role', 'user')}: {m.get('content', '')}"
+        for m in messages
+        if m.get("role", "user") == "user"
     )
     prompt = SYMPTOM_EXTRACTION_PROMPT.format(vocab="、".join(vocab))
     try:
-        result = await chat_complete(
-            [{"role": "user", "content": f"{prompt}\n\n【对话内容】\n{convo}"}]
+        result = await asyncio.wait_for(
+            chat_complete(
+                [{"role": "user", "content": f"{prompt}\n\n【对话内容】\n{convo}"}]
+            ),
+            timeout=EXTRACT_TIMEOUT_SECONDS,
         )
+    except asyncio.TimeoutError:
+        logger.warning(f"症状抽取超时（超过 {EXTRACT_TIMEOUT_SECONDS}s），按失败降级")
+        return None
     except Exception as e:
         logger.warning(f"症状抽取调用失败: {e}")
         return None

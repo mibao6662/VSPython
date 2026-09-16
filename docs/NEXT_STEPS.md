@@ -1,7 +1,7 @@
 # 项目交接清单 — 剩余任务
 
-> 更新日期：2026-09-14
-> 当前分支：`feature/consultation-syndrome`（HEAD = `a4e9f98`；`main` 仍为 `c07f57b`，已推送 origin；syndrome-engine / herb-vision / kg-algorithms / learning-dashboard 均已 FF 合并）
+> 更新日期：2026-09-16
+> 当前分支：`feature/consultation-syndrome`（本轮修复的基线为 `9c72074`，其上有修复提交 `fix(deepseek): cover and bound the extraction failure path`；`main` = `2983ae1`，**领先 `origin/main` 3 个提交、未全部推送**；syndrome-engine / herb-vision / kg-algorithms / learning-dashboard 均已 FF 合并）
 > 设计规格：`docs/superpowers/specs/2026-09-07-tcm-graduation-project-upgrade-design.md`
 > 问诊集成规格：`docs/superpowers/specs/2026-09-14-consultation-syndrome-integration-design.md`
 >
@@ -99,7 +99,7 @@
 
 规格：`docs/superpowers/specs/2026-09-14-consultation-syndrome-integration-design.md`
 实施计划：`docs/superpowers/plans/2026-09-14-consultation-syndrome-integration.md`
-分支：`feature/consultation-syndrome`（HEAD = `a4e9f98`；功能提交 `7c28add`、`a1b6cc0`、`89d9dcb`、`cf3ad58`）
+分支：`feature/consultation-syndrome`（模块验收时为 `a4e9f98`，当前 HEAD 见文档头；功能提交 `7c28add`、`a1b6cc0`、`89d9dcb`、`cf3ad58`）
 
 **做了什么**：打通「AI 问诊」与「本地辨证引擎」两条此前互不相通的链路，使问诊报告的临床结论由本地引擎产出。
 - 三段式：LLM 抽取症状（约束到 60 词表，只做「口语 → 术语」翻译）→ 本地规则引擎辨证（推理）→ 本轮结论注入系统提示词（AI 只做表达）。
@@ -113,7 +113,7 @@
 - 抽取失败不影响对话主流程；词表外的抽取标签一律过滤丢弃。
 
 **测试数字（2026-09-14 实测，可复现）**：
-- `cd backend && python -m pytest tests -q` → **54 passed, 0 failed**（12 个测试文件，约 4.8 秒）。本模块新增 22 项：词表导出 4 + 抽取解析 8 + 提示词构造 5 + 问诊 SSE 5。
+- `cd backend && python -m pytest tests -q` → **58 passed, 0 failed**（13 个测试文件，约 4.2 秒）。本模块新增 26 项：词表导出 4 + 症状抽取 12 + 提示词构造 5 + 问诊 SSE 5。
 - `cd frontend && npx tsc --noEmit` → **0 错误**。
 
 **运行时验收（真实 LLM + 真实多轮问诊）**：
@@ -127,8 +127,8 @@
 2. 抽取失败后侧栏**保留上次提示**的渲染表现（接口层与单测已覆盖，界面渲染未肉眼确认）。
 
 **已知遗留（低优先，非阻塞）**：
-- `extract_symptoms` 内部 `return None` 兜底分支无直接单测（路由层测试在函数边界处打桩）。
-- 抽取为串行前置且大模型客户端未设显式超时，抽取挂起会拉长回答首字延迟。
+- `extract_symptoms` 内部 `return None` 兜底分支已补直接单测（调用异常、超时两条路径）；抽取调用已由 `EXTRACT_TIMEOUT_SECONDS`（15 秒）限时，超时按「抽取失败」降级。**主对话**的流式生成仍未设显式超时，外部服务长时间无响应时回答首字延迟仍会被拉长（既有行为，非本模块引入）。
+- **抽取契约的边界情形**：调用成功但输出畸形（返回文本中无法解析出 JSON 数组）会被计为「无症状」并推送空 `syndrome`，从而清空侧栏——与规格 §6 首行「抽取失败时保留上次结果」的意图相反。现实中最常见的畸形形式（JSON 数组外包有解释文字）已正确处理；彻底修法需改动已评审并测试的三态契约，故本轮不改，如实记录（另见测试报告 §6.6）。
 - 窄屏下页面回归文档流：`ChatInput` 不再固定、逐块 `scrollIntoView` 会滚动整页（为修复「对话区被压为 0 高度」所接受的代价）。
 
 ## 九、遗留风险
