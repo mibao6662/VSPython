@@ -1,7 +1,7 @@
 # 项目交接清单 — 剩余任务
 
 > 更新日期：2026-09-16
-> 当前分支：`feature/consultation-syndrome`（本轮修复的基线为 `9c72074`，其上有修复提交 `fix(deepseek): cover and bound the extraction failure path`；`main` = `2983ae1`，**领先 `origin/main` 3 个提交、未全部推送**；syndrome-engine / herb-vision / kg-algorithms / learning-dashboard 均已 FF 合并）
+> 当前分支：`main`（HEAD = `bbe9e62`，**已推送 origin，本地与远端同步**）。本轮 5 个特征分支（syndrome-engine / herb-vision / kg-algorithms / learning-dashboard / consultation-syndrome）均已 FF 合并；其中 consultation-syndrome 合并后已删除，前 4 个保留未删。
 > 设计规格：`docs/superpowers/specs/2026-09-07-tcm-graduation-project-upgrade-design.md`
 > 问诊集成规格：`docs/superpowers/specs/2026-09-14-consultation-syndrome-integration-design.md`
 >
@@ -99,7 +99,7 @@
 
 规格：`docs/superpowers/specs/2026-09-14-consultation-syndrome-integration-design.md`
 实施计划：`docs/superpowers/plans/2026-09-14-consultation-syndrome-integration.md`
-分支：`feature/consultation-syndrome`（模块验收时为 `a4e9f98`，当前 HEAD 见文档头；功能提交 `7c28add`、`a1b6cc0`、`89d9dcb`、`cf3ad58`）
+分支：`feature/consultation-syndrome` → **已 FF 合并入 `main` 并推送**（模块验收时为 `a4e9f98`；功能提交 `7c28add`、`a1b6cc0`、`89d9dcb`、`cf3ad58`；最终审查后修复 `d1c218f`、`bbe9e62`）。合并后在该分支上已删除。
 
 **做了什么**：打通「AI 问诊」与「本地辨证引擎」两条此前互不相通的链路，使问诊报告的临床结论由本地引擎产出。
 - 三段式：LLM 抽取症状（约束到 60 词表，只做「口语 → 术语」翻译）→ 本地规则引擎辨证（推理）→ 本轮结论注入系统提示词（AI 只做表达）。
@@ -130,6 +130,7 @@
 - `extract_symptoms` 内部 `return None` 兜底分支已补直接单测（调用异常、超时两条路径）；抽取调用已由 `EXTRACT_TIMEOUT_SECONDS`（15 秒）限时，超时按「抽取失败」降级。**主对话**的流式生成仍未设显式超时，外部服务长时间无响应时回答首字延迟仍会被拉长（既有行为，非本模块引入）。
 - **抽取契约的边界情形**：调用成功但输出畸形（返回文本中无法解析出 JSON 数组）会被计为「无症状」并推送空 `syndrome`，从而清空侧栏——与规格 §6 首行「抽取失败时保留上次结果」的意图相反。现实中最常见的畸形形式（JSON 数组外包有解释文字）已正确处理；彻底修法需改动已评审并测试的三态契约，故本轮不改，如实记录（另见测试报告 §6.6）。
 - 窄屏下页面回归文档流：`ChatInput` 不再固定、逐块 `scrollIntoView` 会滚动整页（为修复「对话区被压为 0 高度」所接受的代价）。
+- **跨会话竞态（窄窗口，可自愈）**：若在某一轮流式进行中切换会话，`handleSelectSession` 会中止流并清空提示栏，但已缓冲的 `syndrome` 事件仍可能在该重置之后到达，从而在新会话的提示栏里短暂显示上一会话的证型候选。下一次发送即自行纠正；且 `onDone` 早有同类问题，故作为独立清理项，未在本模块一并修。修法：在 `handleSend` 中捕获 `session.id`，回调里判断 `sessionRef.current?.id !== session.id` 时跳过。
 
 ## 九、遗留风险
 
