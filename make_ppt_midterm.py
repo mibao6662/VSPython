@@ -107,7 +107,7 @@ add_rect(slide, Inches(2), Inches(5.5), Inches(9.333), Inches(0.04), TCM_GOLD)
 add_text_box(slide, Inches(2), Inches(2.1), Inches(9.3), Inches(1.2), '中医药智能问诊与学习平台', font_size=42, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
 add_text_box(slide, Inches(2), Inches(3.35), Inches(9.3), Inches(0.6), '中 期 总 结 汇 报', font_size=24, color=TCM_GOLD, align=PP_ALIGN.CENTER)
 add_text_box(slide, Inches(2), Inches(4.2), Inches(9.3), Inches(0.8), '本地算法推理  ·  大模型只做表达', font_size=17, color=TCM_LIGHT, align=PP_ALIGN.CENTER)
-add_text_box(slide, Inches(2), Inches(5.8), Inches(9.3), Inches(0.8), '答辩人：XXX    指导教师：XXX', font_size=16, color=TCM_LIGHT, align=PP_ALIGN.CENTER)
+add_text_box(slide, Inches(2), Inches(5.8), Inches(9.3), Inches(0.8), '汇报人：XXX    指导教师：XXX    2026年9月', font_size=16, color=TCM_LIGHT, align=PP_ALIGN.CENTER)
 
 
 # ═══════════════════════════════════════════════
