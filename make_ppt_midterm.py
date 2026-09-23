@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
-"""生成中医药智能问诊与学习平台 中期总结汇报PPT
+"""生成「中医药智能问诊与学习平台」中期检查汇报 PPT
 
-口径说明：所有数字均取自当前代码库实测，完成度百分比为判断值（非测量值），页面上已标明。
+结构参照「信息工程综合实训 · 中期检查报告」模板：
+  封面 → 目录 → PART1 代表性进展情况 → PART2 项目遇到的问题 → PART3 项目今后的计划
+视觉沿用本项目的中式主题（暖米色 / 朱砂红 / 深棕 / 思源宋体）。
+
+口径：所有数字取自代码库与 git 历史实测；药膳与穴位模块如实标注为「规划中、尚未开发」。
 """
 
 from pptx import Presentation
@@ -11,7 +15,7 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE
 import os
 
-# ── 主题色（与答辩 PPT 保持一致）────────────────────
+# ── 主题色 ──────────────────────────────────────────
 TCM_RED    = RGBColor(0xC4, 0x3D, 0x3D)
 TCM_BROWN  = RGBColor(0x3C, 0x24, 0x15)
 TCM_LIGHT  = RGBColor(0x8B, 0x73, 0x55)
@@ -22,23 +26,27 @@ TCM_GREEN  = RGBColor(0x5A, 0x7A, 0x5A)
 WHITE      = RGBColor(0xFF, 0xFF, 0xFF)
 BLACK      = RGBColor(0x33, 0x33, 0x33)
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+DIAG = os.path.join(HERE, 'docs', 'diagrams')
+
 prs = Presentation()
 prs.slide_width  = Inches(13.333)
 prs.slide_height = Inches(7.5)
 W = prs.slide_width
 H = prs.slide_height
-TOTAL = 16
+TOTAL = 26
 
-# ── 辅助函数（与答辩 PPT 同一套）────────────────────
+# ── 辅助函数 ─────────────────────────────────────────
 def add_bg(slide, color=TCM_BG):
     bg = slide.background; fill = bg.fill; fill.solid(); fill.fore_color.rgb = color
 
-def add_rect(slide, left, top, width, height, color, alpha=None):
+def add_rect(slide, left, top, width, height, color):
     shape = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, left, top, width, height)
     shape.fill.solid(); shape.fill.fore_color.rgb = color; shape.line.fill.background()
     return shape
 
-def add_text_box(slide, left, top, width, height, text, font_size=18, color=TCM_BROWN, bold=False, align=PP_ALIGN.LEFT, font_name='Microsoft YaHei'):
+def add_text_box(slide, left, top, width, height, text, font_size=18, color=TCM_BROWN,
+                 bold=False, align=PP_ALIGN.LEFT, font_name='Microsoft YaHei'):
     txBox = slide.shapes.add_textbox(left, top, width, height)
     tf = txBox.text_frame; tf.word_wrap = True
     p = tf.paragraphs[0]; p.text = text; p.font.size = Pt(font_size)
@@ -50,170 +58,476 @@ def add_multi_text(slide, left, top, width, height, lines, default_size=16, defa
     tf = txBox.text_frame; tf.word_wrap = True
     for i, item in enumerate(lines):
         if isinstance(item, str): text, size, color, bold = item, default_size, default_color, False
-        else: text = item[0]; size = item[1] if len(item)>1 else default_size; color = item[2] if len(item)>2 else default_color; bold = item[3] if len(item)>3 else False
-        p = tf.paragraphs[0] if i==0 else tf.add_paragraph()
-        p.text = text; p.font.size = Pt(size); p.font.color.rgb = color; p.font.bold = bold; p.font.name = 'Microsoft YaHei'; p.space_after = Pt(6)
+        else:
+            text = item[0]; size = item[1] if len(item) > 1 else default_size
+            color = item[2] if len(item) > 2 else default_color
+            bold = item[3] if len(item) > 3 else False
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.text = text; p.font.size = Pt(size); p.font.color.rgb = color
+        p.font.bold = bold; p.font.name = 'Microsoft YaHei'; p.space_after = Pt(5)
     return txBox
 
-def add_table(slide, left, top, width, height, rows, cols, data, col_widths=None, fsize=13, hsize=14):
-    table_shape = slide.shapes.add_table(rows, cols, left, top, width, height)
-    table = table_shape.table
+def add_table(slide, left, top, width, height, rows, cols, data, col_widths=None,
+              fsize=13, hsize=14):
+    ts = slide.shapes.add_table(rows, cols, left, top, width, height)
+    table = ts.table
     for r in range(rows):
         for c in range(cols):
             cell = table.cell(r, c)
-            cell.text = data[r][c] if r<len(data) and c<len(data[r]) else ''
-            for paragraph in cell.text_frame.paragraphs:
-                paragraph.font.size = Pt(fsize); paragraph.font.name = 'Microsoft YaHei'; paragraph.font.color.rgb = TCM_BROWN
-                if r==0: paragraph.font.bold = True; paragraph.font.color.rgb = WHITE; paragraph.font.size = Pt(hsize)
-            if r==0: cell.fill.solid(); cell.fill.fore_color.rgb = TCM_RED
-            else: cell.fill.solid(); cell.fill.fore_color.rgb = TCM_CARD
+            cell.text = data[r][c] if r < len(data) and c < len(data[r]) else ''
+            for para in cell.text_frame.paragraphs:
+                para.font.size = Pt(fsize); para.font.name = 'Microsoft YaHei'
+                para.font.color.rgb = TCM_BROWN
+                if r == 0:
+                    para.font.bold = True; para.font.color.rgb = WHITE; para.font.size = Pt(hsize)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = TCM_RED if r == 0 else TCM_CARD
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            cell.margin_top = Emu(20000); cell.margin_bottom = Emu(20000)
     if col_widths:
         for i, w in enumerate(col_widths): table.columns[i].width = w
-    return table_shape
+    return ts
 
 def add_page_number(slide, num):
-    add_text_box(slide, Inches(12), Inches(7.0), Inches(1.2), Inches(0.4), f'{num}/{TOTAL}', font_size=10, color=TCM_LIGHT, align=PP_ALIGN.RIGHT)
+    add_text_box(slide, Inches(12), Inches(7.02), Inches(1.2), Inches(0.36),
+                 f'{num}/{TOTAL}', font_size=10, color=TCM_LIGHT, align=PP_ALIGN.RIGHT)
 
 def add_bottom_bar(slide):
     add_rect(slide, Inches(0), Inches(7.2), W, Inches(0.3), TCM_RED)
 
 def add_title_bar(slide, title, subtitle=None):
     add_rect(slide, Inches(0), Inches(0), W, Inches(1.1), TCM_BROWN)
-    add_text_box(slide, Inches(0.8), Inches(0.15), Inches(10), Inches(0.7), title, font_size=30, color=WHITE, bold=True)
-    if subtitle: add_text_box(slide, Inches(0.8), Inches(0.75), Inches(10), Inches(0.35), subtitle, font_size=14, color=TCM_GOLD)
+    add_text_box(slide, Inches(0.8), Inches(0.15), Inches(11), Inches(0.7),
+                 title, font_size=29, color=WHITE, bold=True)
+    if subtitle:
+        add_text_box(slide, Inches(0.8), Inches(0.75), Inches(11), Inches(0.35),
+                     subtitle, font_size=13, color=TCM_GOLD)
 
 def new_slide():
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_bg(slide); add_bottom_bar(slide)
-    return slide
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_bg(s); add_bottom_bar(s)
+    return s
 
 def add_card(slide, left, top, width, height, title, lines, title_color=TCM_RED):
     add_rect(slide, left, top, width, height, TCM_CARD)
     add_rect(slide, left, top, Inches(0.06), height, title_color)
-    add_text_box(slide, left + Inches(0.25), top + Inches(0.15), width - Inches(0.4), Inches(0.4),
-                 title, font_size=17, color=TCM_BROWN, bold=True)
-    add_multi_text(slide, left + Inches(0.25), top + Inches(0.62), width - Inches(0.4), height - Inches(0.75),
-                   lines, default_size=13, default_color=TCM_BROWN)
+    add_text_box(slide, left + Inches(0.25), top + Inches(0.14), width - Inches(0.4),
+                 Inches(0.4), title, font_size=16, color=TCM_BROWN, bold=True)
+    add_multi_text(slide, left + Inches(0.25), top + Inches(0.58), width - Inches(0.4),
+                   height - Inches(0.7), lines, default_size=12, default_color=TCM_BROWN)
+
+def add_part_divider(num, title, subtitle):
+    """PART 分隔页（对应模板的大号 PART 页）"""
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_bg(s, TCM_BROWN)
+    add_rect(s, Inches(0), Inches(0), W, Inches(0.12), TCM_GOLD)
+    add_text_box(s, Inches(1.2), Inches(1.9), Inches(3.0), Inches(2.2),
+                 num, font_size=110, color=TCM_GOLD, bold=True)
+    add_text_box(s, Inches(1.5), Inches(4.15), Inches(4.0), Inches(0.5),
+                 'PART', font_size=22, color=TCM_LIGHT, bold=True)
+    add_rect(s, Inches(4.9), Inches(2.35), Inches(0.05), Inches(2.3), TCM_GOLD)
+    add_text_box(s, Inches(5.5), Inches(2.5), Inches(7.0), Inches(1.0),
+                 title, font_size=40, color=WHITE, bold=True)
+    add_text_box(s, Inches(5.5), Inches(3.7), Inches(7.0), Inches(0.6),
+                 subtitle, font_size=15, color=TCM_LIGHT)
+    return s
+
+def add_figure_slide(title, subtitle, img_name, caption, num, full_bleed=False):
+    """插图页：一张图居中 + 图题。
+
+    full_bleed=True 时省略标题栏，把整页高度让给图——时序图很高，
+    在 16:9 页面上本来就会被压小，去掉标题栏能多出约 1 英寸。
+    """
+    s = new_slide()
+    from PIL import Image
+    path = os.path.join(DIAG, img_name)
+    if full_bleed:
+        avail_w, avail_h, top_in = 12.2, 6.25, 0.5
+        add_text_box(s, Inches(0.6), Inches(0.12), Inches(12.1), Inches(0.4),
+                     title, font_size=17, color=TCM_BROWN, bold=True)
+    else:
+        add_title_bar(s, title, subtitle)
+        avail_w, avail_h, top_in = 11.7, 5.35, 1.32
+    iw, ih = Image.open(path).size
+    ratio = min(avail_w / iw, avail_h / ih)
+    w_in, h_in = iw * ratio, ih * ratio
+    left = Inches((13.333 - w_in) / 2)
+    s.shapes.add_picture(path, left, Inches(top_in), width=Inches(w_in), height=Inches(h_in))
+    add_text_box(s, Inches(0.6), Inches(6.85), Inches(12.1), Inches(0.4),
+                 caption, font_size=11, color=TCM_LIGHT, align=PP_ALIGN.CENTER)
+    add_page_number(s, num)
+    return s
 
 
-# ═══════════════════════════════════════════════
-# PAGE 1: 封面
-# ═══════════════════════════════════════════════
-slide = prs.slides.add_slide(prs.slide_layouts[6])
-add_bg(slide, TCM_BROWN)
-add_rect(slide, Inches(2), Inches(1.8), Inches(9.333), Inches(0.04), TCM_GOLD)
-add_rect(slide, Inches(2), Inches(5.5), Inches(9.333), Inches(0.04), TCM_GOLD)
-add_text_box(slide, Inches(2), Inches(2.1), Inches(9.3), Inches(1.2), '中医药智能问诊与学习平台', font_size=42, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
-add_text_box(slide, Inches(2), Inches(3.35), Inches(9.3), Inches(0.6), '中 期 总 结 汇 报', font_size=24, color=TCM_GOLD, align=PP_ALIGN.CENTER)
-add_text_box(slide, Inches(2), Inches(4.2), Inches(9.3), Inches(0.8), '本地算法推理  ·  大模型只做表达', font_size=17, color=TCM_LIGHT, align=PP_ALIGN.CENTER)
-add_text_box(slide, Inches(2), Inches(5.8), Inches(9.3), Inches(0.8), '汇报人：XXX    指导教师：XXX    2026年9月', font_size=16, color=TCM_LIGHT, align=PP_ALIGN.CENTER)
+# ═══════════════════════════════════════════════════
+# 1 封面
+# ═══════════════════════════════════════════════════
+s = prs.slides.add_slide(prs.slide_layouts[6])
+add_bg(s, TCM_BROWN)
+add_rect(s, Inches(1.6), Inches(1.75), Inches(10.1), Inches(0.04), TCM_GOLD)
+add_rect(s, Inches(1.6), Inches(5.6), Inches(10.1), Inches(0.04), TCM_GOLD)
+add_text_box(s, Inches(1.6), Inches(1.95), Inches(10.1), Inches(0.6),
+             '中 期 汇 报', font_size=20, color=TCM_GOLD, align=PP_ALIGN.CENTER)
+add_text_box(s, Inches(1.6), Inches(2.6), Inches(10.1), Inches(1.1),
+             '中医药智能问诊与学习平台', font_size=40, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
+add_text_box(s, Inches(1.6), Inches(3.8), Inches(10.1), Inches(0.5),
+             '本地算法推理  ·  大模型只做表达', font_size=16, color=TCM_LIGHT, align=PP_ALIGN.CENTER)
+add_text_box(s, Inches(1.6), Inches(4.45), Inches(10.1), Inches(0.5),
+             '辨证论治  ·  智能问诊  ·  知识图谱  ·  草药识别  ·  学习中心',
+             font_size=14, color=TCM_LIGHT, align=PP_ALIGN.CENTER)
+add_text_box(s, Inches(1.6), Inches(5.85), Inches(10.1), Inches(0.45),
+             '汇报人：姜俊豪  张泽园  许硕  房武  苏宇翔',
+             font_size=15, color=TCM_LIGHT, align=PP_ALIGN.CENTER)
+add_text_box(s, Inches(1.6), Inches(6.3), Inches(10.1), Inches(0.45),
+             '指导老师：束建华  欧阳婷', font_size=15, color=TCM_LIGHT, align=PP_ALIGN.CENTER)
 
+# ═══════════════════════════════════════════════════
+# 2 目录
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '目 录', 'CONTENTS')
+toc = [('1', '代表性进展情况', '阶段性成果：选题分组 / 可行性 / 开发计划 / 需求分析 / 概要设计 / 详细设计'),
+       ('2', '项目遇到的问题', '开发过程中遇到的主要问题与解决方式'),
+       ('3', '项目今后的计划', '待完成工作、优先级与时间安排')]
+for i, (num, title, desc) in enumerate(toc):
+    top = Inches(1.7 + i * 1.7)
+    add_rect(s, Inches(1.4), top, Inches(10.5), Inches(1.35), TCM_CARD)
+    add_rect(s, Inches(1.4), top, Inches(1.35), Inches(1.35), TCM_RED)
+    add_text_box(s, Inches(1.4), top + Inches(0.32), Inches(1.35), Inches(0.7),
+                 num, font_size=34, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
+    add_text_box(s, Inches(3.1), top + Inches(0.22), Inches(8.5), Inches(0.5),
+                 title, font_size=21, color=TCM_BROWN, bold=True)
+    add_text_box(s, Inches(3.1), top + Inches(0.78), Inches(8.5), Inches(0.45),
+                 desc, font_size=12, color=TCM_LIGHT)
+add_page_number(s, 2)
 
-# ═══════════════════════════════════════════════
-# PAGE 2: 汇报提纲
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '汇报提纲', 'Contents')
-items = [
-    ('一', '项目背景与选题意义', '为什么做这个课题'),
-    ('二', '研究目标与技术路线', '要达成什么、走什么路线'),
-    ('三', '系统设计与关键算法', '架构、模块、算法'),
-    ('四', '当前完成情况与指标', '里程碑对照、量化产出'),
-    ('五', '下一步工作计划', '待完成项、时间表、预期成果'),
-]
-for i, (num, title, desc) in enumerate(items):
-    top = Inches(1.5 + i * 1.08)
-    add_rect(slide, Inches(1.2), top, Inches(10.9), Inches(0.9), TCM_CARD)
-    add_rect(slide, Inches(1.2), top, Inches(0.9), Inches(0.9), TCM_RED)
-    add_text_box(slide, Inches(1.2), top + Inches(0.2), Inches(0.9), Inches(0.5), num, font_size=22, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
-    add_text_box(slide, Inches(2.4), top + Inches(0.13), Inches(6.0), Inches(0.4), title, font_size=18, color=TCM_BROWN, bold=True)
-    add_text_box(slide, Inches(2.4), top + Inches(0.52), Inches(9.4), Inches(0.35), desc, font_size=12, color=TCM_LIGHT)
-add_page_number(slide, 2)
+# ═══════════════════════════════════════════════════
+# 3 PART 1 分隔页
+# ═══════════════════════════════════════════════════
+add_part_divider('1', '代表性进展情况', 'Milestone Progress')
 
-
-# ═══════════════════════════════════════════════
-# PAGE 3: 项目背景与选题意义
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '一、项目背景与选题意义', 'Background & Motivation')
-pains = [
-    ('辨证论治抽象', '课本理论与临床实践存在鸿沟，\n「症状→证型→方剂→中药」的\n推理链条难以建立直观认知', TCM_RED),
-    ('识药门槛高', '数百种中药形态相似，\n仅靠图谱与文字描述\n难以形成稳定辨识能力', TCM_GOLD),
-    ('知识体系庞杂', '症状、证型、方剂、中药四层\n关系交织，靠记忆难以掌握\n整体结构', TCM_GREEN),
-]
-for i, (name, desc, color) in enumerate(pains):
-    left = Inches(0.8 + i * 4.0)
-    add_rect(slide, left, Inches(1.4), Inches(3.7), Inches(2.5), TCM_CARD)
-    add_rect(slide, left, Inches(1.4), Inches(3.7), Inches(0.08), color)
-    add_text_box(slide, left + Inches(0.3), Inches(1.65), Inches(3.2), Inches(0.5), name, font_size=18, color=TCM_BROWN, bold=True)
-    add_text_box(slide, left + Inches(0.3), Inches(2.3), Inches(3.2), Inches(1.4), desc, font_size=12, color=TCM_LIGHT)
-add_card(slide, Inches(0.8), Inches(4.15), Inches(11.7), Inches(2.5), '选题出发点', [
-    ('■ 学生课后缺乏安全、可重复的问诊实践场景 —— 找真实病人练习不现实，也承担不起试错成本。', 13, TCM_BROWN),
-    ('■ 大语言模型为构建低成本的模拟问诊工具提供了技术条件；知识图谱适合把辨证链条结构化可视化；', 13, TCM_BROWN),
-    ('   轻量级 CNN 可在普通计算机上完成草药图像分类。', 13, TCM_BROWN),
-    ('■ 因此本课题的定位是：把抽象的辨证推理过程，转化为可交互、可解释的学习体验。', 14, TCM_RED, True),
+# ═══════════════════════════════════════════════════
+# 4 1.1 代表情况概述
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.1  代表情况概述', 'Overview')
+add_card(s, Inches(0.8), Inches(1.4), Inches(11.7), Inches(2.5), '已完成', [
+    ('■ 完成系统需求分析与总体架构设计，确定「本地为主、AI 为辅」的技术路线。', 14, TCM_BROWN),
+    ('■ 完成数据库设计（MySQL 8.4，8 张业务表）与 19 个 RESTful 接口开发。', 14, TCM_BROWN),
+    ('■ 完成五大功能模块的开发与联调：本地辨证引擎、AI 模拟问诊、知识图谱、草药识别、学习中心与数据大屏。', 14, TCM_BROWN),
+    ('■ 完成后端 58 项单元测试、19 个接口验收与 7 个页面的界面验收。', 14, TCM_BROWN),
+    ('■ 完成开发环境配置（Python / MySQL / Node.js）与版本管理（Git）。', 14, TCM_BROWN),
+])
+add_card(s, Inches(0.8), Inches(4.15), Inches(5.7), Inches(2.5), '当前系统状态', [
+    ('■ 功能开发：五个模块全部可用，已通过验收', 13, TCM_GREEN, True),
+    ('■ 后端单元测试：58 / 58 通过', 13, TCM_BROWN),
+    ('■ 接口验收：19 / 19 通过', 13, TCM_BROWN),
+    ('■ 前端类型检查：0 错误', 13, TCM_BROWN),
+    ('■ 已修复缺陷：9 项', 13, TCM_BROWN),
 ], title_color=TCM_GREEN)
-add_page_number(slide, 3)
-
-
-# ═══════════════════════════════════════════════
-# PAGE 4: 研究目标与技术路线 ★
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '二、研究目标与技术路线', 'Goals & Technical Approach ★')
-add_card(slide, Inches(0.8), Inches(1.4), Inches(11.7), Inches(1.35), '总目标', [
-    ('建成一个面向中医专业学生的智能教学辅助平台：把「症状 → 证型 → 方剂 → 中药」四层关系做成可交互、可解释的学习工具，', 14, TCM_BROWN),
-    ('并保证核心能力可在无外网环境下独立运行。', 14, TCM_BROWN),
-])
-add_rect(slide, Inches(0.8), Inches(3.0), Inches(11.7), Inches(0.9), TCM_RED)
-add_text_box(slide, Inches(1.1), Inches(3.12), Inches(11.2), Inches(0.35), '技术路线：本地为主、AI 为辅', font_size=20, color=WHITE, bold=True)
-add_text_box(slide, Inches(1.1), Inches(3.52), Inches(11.2), Inches(0.35),
-             '辨证、图算法、图像识别由本地算法完成；大语言模型仅承担自然语言表达与未知样本兜底。', font_size=12, color=TCM_GOLD)
-add_card(slide, Inches(0.8), Inches(4.15), Inches(2.8), Inches(2.5), '① 本地辨证引擎', [
-    ('规则表驱动的症状→证型', 12, TCM_BROWN),
-    ('推理，纯本地、可解释', 12, TCM_BROWN),
-    ('、可离线', 12, TCM_BROWN),
-])
-add_card(slide, Inches(3.75), Inches(4.15), Inches(2.8), Inches(2.5), '② 知识图谱与图算法', [
-    ('四层实体关系网络 +', 12, TCM_BROWN),
-    ('图谱统计、相似方剂', 12, TCM_BROWN),
-    ('推荐', 12, TCM_BROWN),
+add_card(s, Inches(6.8), Inches(4.15), Inches(5.7), Inches(2.5), '尚在进行', [
+    ('■ 药膳推荐、穴位推荐两个模块：规划中，尚未开发', 13, TCM_RED, True),
+    ('■ 草药识别真实数据集重训：待数据到位', 13, TCM_BROWN),
+    ('■ 毕业设计论文与答辩材料：撰写与整理中', 13, TCM_BROWN),
 ], title_color=TCM_GOLD)
-add_card(slide, Inches(6.7), Inches(4.15), Inches(2.8), Inches(2.5), '③ 草药识别', [
-    ('本地 CNN + 置信度', 12, TCM_BROWN),
-    ('门控，视觉大模型', 12, TCM_BROWN),
-    ('兜底', 12, TCM_BROWN),
-], title_color=TCM_GREEN)
-add_card(slide, Inches(9.65), Inches(4.15), Inches(2.85), Inches(2.5), '④ 学习中心与大屏', [
-    ('收藏 / 学习轨迹 /', 12, TCM_BROWN),
-    ('个人统计 + 平台', 12, TCM_BROWN),
-    ('数据可视化', 12, TCM_BROWN),
-], title_color=TCM_LIGHT)
-add_page_number(slide, 4)
+add_page_number(s, 4)
 
-
-# ═══════════════════════════════════════════════
-# PAGE 5: 系统总体架构 ★
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '三、系统总体架构', 'System Architecture ★')
-add_rect(slide, Inches(0.8), Inches(1.35), Inches(7.6), Inches(1.25), TCM_CARD)
-add_text_box(slide, Inches(1.0), Inches(1.45), Inches(7.2), Inches(0.35), '表现层  ·  React 19 + TypeScript + Tailwind + ECharts', font_size=15, color=TCM_BROWN, bold=True)
-add_text_box(slide, Inches(1.0), Inches(1.85), Inches(7.2), Inches(0.6), '问诊  ·  辨证论治  ·  知识图谱  ·  草药识别  ·  学习中心  ·  数据大屏', font_size=12, color=TCM_LIGHT)
-add_rect(slide, Inches(0.8), Inches(2.75), Inches(7.6), Inches(1.9), TCM_CARD)
-add_text_box(slide, Inches(1.0), Inches(2.85), Inches(7.2), Inches(0.35), '应用层  ·  Python 3.13 + FastAPI', font_size=15, color=TCM_BROWN, bold=True)
-add_multi_text(slide, Inches(1.0), Inches(3.25), Inches(7.2), Inches(1.3), [
-    ('路由层 routers/   接口定义、鉴权、参数校验', 12, TCM_BROWN),
-    ('算法层 algorithms/  辨证引擎、图算法（纯本地，不依赖网络）', 12, TCM_RED, True),
-    ('模型层 models/     SQLAlchemy ORM，8 张业务表', 12, TCM_BROWN),
+# ═══════════════════════════════════════════════════
+# 5 1.2.1 项目选题和分组 + 1.2.2 可行性分析
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.2  阶段性成果  ·  选题分组与可行性分析', '1.2.1 Topic & Group  /  1.2.2 Feasibility')
+add_card(s, Inches(0.8), Inches(1.32), Inches(5.7), Inches(2.83), '1.2.1  项目选题和分组', [
+    ('项目成员：姜俊豪、张泽园、许硕、房武、苏宇翔', 13, TCM_BROWN, True),
+    ('（5 人团队，自由组队）', 10.5, TCM_LIGHT),
+    ('', 4, TCM_BROWN),
+    ('项目选题：中医药智能问诊与学习平台', 14, TCM_RED, True),
+    ('', 4, TCM_BROWN),
+    ('■ 选题依据：辨证论治抽象、识药门槛高、知识体系庞杂，', 11.5, TCM_BROWN),
+    ('  学生缺乏安全可重复的问诊实践场景。', 11.5, TCM_BROWN),
+    ('使用工具：Word', 10.5, TCM_LIGHT),
 ])
-add_rect(slide, Inches(0.8), Inches(4.8), Inches(7.6), Inches(1.0), TCM_CARD)
-add_text_box(slide, Inches(1.0), Inches(4.9), Inches(7.2), Inches(0.35), '数据层', font_size=15, color=TCM_BROWN, bold=True)
-add_text_box(slide, Inches(1.0), Inches(5.3), Inches(7.2), Inches(0.4), 'MySQL 8.4（8 张表）        外部服务：DeepSeek API（仅表达与兜底）', font_size=12, color=TCM_LIGHT)
-add_rect(slide, Inches(8.7), Inches(1.35), Inches(3.8), Inches(4.45), TCM_RED)
-add_text_box(slide, Inches(8.95), Inches(1.55), Inches(3.4), Inches(0.5), '核心设计原则', font_size=18, color=WHITE, bold=True)
-add_multi_text(slide, Inches(8.95), Inches(2.15), Inches(3.4), Inches(3.5), [
+add_card(s, Inches(6.8), Inches(1.32), Inches(5.7), Inches(2.83), '1.2.2  可行性分析', [
+    ('■ 技术可行性：技术栈均为成熟开源方案；大模型', 11.5, TCM_BROWN),
+    ('  通过 API 调用；识别模型选用轻量 CNN，可 CPU 运行。', 11.5, TCM_BROWN),
+    ('■ 经济可行性：全部软件开源或提供免费额度，', 11.5, TCM_BROWN),
+    ('  无额外软硬件采购成本。', 11.5, TCM_BROWN),
+    ('■ 操作可行性：浏览器访问的 Web 应用，无需安装', 11.5, TCM_BROWN),
+    ('  客户端，交互方式符合学生使用习惯。', 11.5, TCM_BROWN),
+    ('使用工具：Word', 10.5, TCM_LIGHT),
+], title_color=TCM_GOLD)
+add_card(s, Inches(0.8), Inches(4.32), Inches(11.7), Inches(2.38), '选题定位与技术路线', [
+    ('■ 定位：把「症状 → 证型 → 方剂 → 中药」四层关系做成可交互、可解释的学习工具。', 13, TCM_BROWN),
+    ('■ 技术路线：本地为主、AI 为辅 —— 辨证、图算法、图像识别由本地算法完成；', 13, TCM_RED, True),
+    ('   大语言模型仅承担自然语言表达与未知样本兜底。', 13, TCM_RED, True),
+    ('■ 由此得到两个性质：可解释（结论可追溯到具体规则）、可离线（外部服务不可用时仍能运行）。', 13, TCM_BROWN),
+], title_color=TCM_GREEN)
+add_page_number(s, 5)
+
+# ═══════════════════════════════════════════════════
+# 6 1.2.3 开发计划（概述）
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.2.3  开发计划', 'Development Plan')
+add_card(s, Inches(0.8), Inches(1.4), Inches(5.7), Inches(5.2), '开发计划要点', [
+    ('■ 安装开发工具并配置环境', 12, TCM_BROWN),
+    ('  Python 3.13 / MySQL 8.4 / Node.js', 11, TCM_LIGHT),
+    ('', 5, TCM_BROWN),
+    ('■ 确定项目实现范围', 12, TCM_BROWN),
+    ('  主要功能点、性能点、接口列表', 11, TCM_LIGHT),
+    ('', 5, TCM_BROWN),
+    ('■ 确定项目使用对象', 12, TCM_BROWN),
+    ('  中医专业学生（学习）、授课教师（演示）', 11, TCM_LIGHT),
+    ('', 5, TCM_BROWN),
+    ('■ 项目组织分配与说明', 12, TCM_BROWN),
+    ('  设项目管理组、质量保证组、配置管理组、', 11, TCM_LIGHT),
+    ('  软件组（详见下一页职责表）', 11, TCM_LIGHT),
+    ('', 5, TCM_BROWN),
+    ('■ 制定项目生命周期并说明', 12, TCM_BROWN),
+    ('■ 明确规范、方法与标准', 12, TCM_BROWN),
+    ('■ 明确工作产品、任务规模与工作量估计', 12, TCM_BROWN),
+])
+add_card(s, Inches(6.8), Inches(1.4), Inches(5.7), Inches(5.2), '开发规范与方法', [
+    ('■ 版本管理', 13, TCM_RED, True),
+    ('  全程使用 Git，按功能分支开发、', 11, TCM_BROWN),
+    ('  合并前经代码审查与测试', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 接口先行', 13, TCM_RED, True),
+    ('  前后端按接口约定并行开发，', 11, TCM_BROWN),
+    ('  FastAPI 自动生成接口文档', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 测试驱动', 13, TCM_RED, True),
+    ('  核心算法先写测试再实现，', 11, TCM_BROWN),
+    ('  累计 58 项单元测试', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 文档同步', 13, TCM_RED, True),
+    ('  设计规格 → 实现 → 测试报告 → 论文，', 11, TCM_BROWN),
+    ('  逐阶段留档', 11, TCM_BROWN),
+], title_color=TCM_GOLD)
+add_page_number(s, 6)
+
+# ═══════════════════════════════════════════════════
+# 7 1.2.3 项目组织角色职责表
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.2.3  开发计划 · 项目组织角色职责表', 'Roles & Responsibilities')
+add_table(s, Inches(0.7), Inches(1.35), Inches(11.9), Inches(5.4), 5, 3, [
+    ['项目组织单元', '成员', '主要职责'],
+    ['项目管理组', '姜俊豪、张泽园',
+     '规划、组织、控制、执行，监督整个项目的执行进度以及各阶段任务分配。'],
+    ['质量保证组', '许硕、房武',
+     '许硕：筛选中医药知识数据来源（《中国药典》《中医体质分类与判定》《经络腧穴学》等），保证平台中医药内容的正确性与权威性。\n'
+     '房武：核实和整理对应的中药、方剂、药膳、穴位等知识数据，将其结构化、组织化，并负责软件测试工作。'],
+    ['配置管理组', '苏宇翔',
+     '记录、跟踪和控制系统中各种配置项的属性、变更和关联关系，以确保系统在不同阶段和环境中的配置一致性、稳定性和可追溯性。'],
+    ['软件组', '张泽园、姜俊豪、许硕、房武',
+     '张泽园：用户需求收集与调研并规范化；设计前端框架，编写前端代码（问诊、识药、图谱、药膳、穴位页面）。\n'
+     '姜俊豪：系统整体架构与技术选型，建立前后端接口，保证各模块链接与数据流转；负责知识图谱搭建。\n'
+     '许硕：编写后端业务逻辑代码（智能问诊规则引擎、药膳与穴位推荐接口）。\n'
+     '房武：数据库设计与实现，中药识别模块后端代码及数据管理接口。'],
+], col_widths=[Inches(1.9), Inches(2.6), Inches(7.4)], fsize=10, hsize=12)
+add_text_box(s, Inches(0.7), Inches(6.85), Inches(11.9), Inches(0.35),
+             '说明：药膳、穴位及对应推荐接口属规划内容，当前系统尚未开发（详见 2 节问题与 3 节计划）。',
+             font_size=10, color=TCM_LIGHT)
+add_page_number(s, 7)
+
+# ═══════════════════════════════════════════════════
+# 8 1.2.3 项目生命周期
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.2.3  开发计划 · 项目生命周期', 'Project Lifecycle')
+phases = [
+    ('阶段一', '需求分析与架构设计', '需求调研、可行性分析、总体架构与技术选型', TCM_RED),
+    ('阶段二', '数据层与算法层', '数据库设计、规则表辨证引擎、图算法、知识图谱构建', TCM_GOLD),
+    ('阶段三', '接口层与前端', '19 个 RESTful 接口、7 个前端页面、可视化实现', TCM_GREEN),
+    ('阶段四', '联调与测试', '前后端联调、58 项单元测试、接口验收、缺陷修复', TCM_LIGHT),
+    ('阶段五', '文档与答辩准备', '论文、测试报告、部署文档、答辩材料', TCM_RED),
+]
+for i, (ph, name, detail, color) in enumerate(phases):
+    top = Inches(1.45 + i * 1.06)
+    add_rect(s, Inches(0.8), top, Inches(11.7), Inches(0.92), TCM_CARD)
+    add_rect(s, Inches(0.8), top, Inches(0.07), Inches(0.92), color)
+    add_text_box(s, Inches(1.05), top + Inches(0.1), Inches(1.3), Inches(0.4), ph, font_size=15, color=color, bold=True)
+    add_text_box(s, Inches(2.45), top + Inches(0.12), Inches(3.6), Inches(0.4), name, font_size=15, color=TCM_BROWN, bold=True)
+    add_text_box(s, Inches(6.15), top + Inches(0.18), Inches(6.2), Inches(0.6), detail, font_size=11.5, color=TCM_LIGHT)
+add_text_box(s, Inches(0.8), Inches(6.85), Inches(11.7), Inches(0.35),
+             '生命周期按「设计 → 实现 → 审查 → 修复」迭代推进，每一阶段完成后进入下一阶段并留档。',
+             font_size=11, color=TCM_LIGHT)
+add_page_number(s, 8)
+
+# ═══════════════════════════════════════════════════
+# 9 1.2.3 工作量估计
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.2.3  开发计划 · 估计工作产品、任务规模和工作量', 'Work Products & Effort')
+add_table(s, Inches(0.8), Inches(1.35), Inches(5.8), Inches(3.0), 6, 2, [
+    ['工作产品', '规模（实测）'],
+    ['后端代码', '约 3227 行（32 个 Python 文件）'],
+    ['前端代码', '约 2169 行（27 个 TS/TSX 文件）'],
+    ['后端测试', '约 991 行，58 项用例（13 个文件）'],
+    ['数据库', 'MySQL 8.4，8 张表'],
+    ['接口 / 页面', '19 个接口 / 7 个页面'],
+], col_widths=[Inches(2.3), Inches(3.5)], fsize=11, hsize=12)
+add_card(s, Inches(6.9), Inches(1.35), Inches(5.6), Inches(3.0), '工作量分布（按阶段，估算）', [
+    ('■ 需求与架构设计           约 10%', 12, TCM_BROWN),
+    ('■ 数据层与算法层           约 25%', 12, TCM_BROWN),
+    ('■ 接口层与前端             约 30%', 12, TCM_BROWN),
+    ('■ 联调、测试与缺陷修复     约 20%', 12, TCM_BROWN),
+    ('■ 文档与答辩材料           约 15%', 12, TCM_BROWN),
+    ('', 5, TCM_BROWN),
+    ('合计 100%（按提交分布与工时记录整理）', 10, TCM_LIGHT),
+], title_color=TCM_GOLD)
+add_card(s, Inches(0.8), Inches(4.6), Inches(11.7), Inches(2.05), '规模统计口径', [
+    ('■ 代码与测试行数：`find` + `wc -l` 实测（后端不含 tests/、缓存与模型目录；前端为 src 下 .ts/.tsx）。', 11, TCM_BROWN),
+    ('■ 工作量分布为**估算值**：依据 git 提交分布（合计 50 次提交，集中于第 37～39 周）与各阶段实际工作内容划分，非精确工时统计。', 11, TCM_RED),
+], title_color=TCM_RED)
+add_page_number(s, 9)
+
+# ═══════════════════════════════════════════════════
+# 10 1.2.3 项目计划进度
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.2.3  开发计划 · 项目计划进度', 'Schedule')
+add_table(s, Inches(0.7), Inches(1.35), Inches(11.9), Inches(4.3), 6, 4, [
+    ['阶段', '计划内容', '时间（周）', '实际进展'],
+    ['阶段一', '需求分析与架构设计', '第 24～27 周', '已完成'],
+    ['阶段二', '数据层与算法层：数据库、辨证引擎、图算法', '第 37 周', '已完成'],
+    ['阶段三', '接口层与前端：19 接口、7 页面', '第 37～38 周', '已完成'],
+    ['阶段四', '联调、测试与缺陷修复', '第 38 周', '已完成'],
+    ['阶段五', '文档与答辩准备（含药膳/穴位模块）', '第 39 周～', '进行中'],
+], col_widths=[Inches(1.3), Inches(5.9), Inches(2.3), Inches(2.4)], fsize=11, hsize=12)
+add_card(s, Inches(0.7), Inches(5.72), Inches(11.9), Inches(1.12), '进度说明', [
+    ('■ 上表周次取自实际开发记录（Git 提交分布：共 50 次提交，2026-06-09 起，集中于第 37～39 周）。', 10.5, TCM_BROWN),
+    ('■ 阶段五仍在进行：药膳与穴位推荐模块属规划内容尚未开发，论文与答辩材料撰写中。', 10.5, TCM_RED),
+], title_color=TCM_GOLD)
+add_page_number(s, 10)
+
+# ═══════════════════════════════════════════════════
+# 11 1.2.4 需求分析（概述）
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.2.4  需求分析', 'Requirements Analysis')
+add_card(s, Inches(0.8), Inches(1.4), Inches(11.7), Inches(1.5), '分析过程', [
+    ('先对系统进行简单介绍，明确总目标，并分析功能目标与性能目标；分析信息系统需求结构并进行说明；', 12, TCM_BROWN),
+    ('分析功能需求并作出功能模型；对系统进行性能分析与风险分析，提出遗留问题；根据老师意见对各功能详细说明，形成需求分析报告。', 12, TCM_BROWN),
+    ('使用工具：Word、亿图图示', 11, TCM_LIGHT),
+])
+add_card(s, Inches(0.8), Inches(3.1), Inches(11.7), Inches(3.55), '功能需求总览（五大模块 + 两项规划中）', [
+    ('① 本地辨证引擎      症状→证型匹配，纯本地、可解释、可离线                     【已完成】', 13, TCM_GREEN),
+    ('② AI 模拟问诊      多轮望闻问切对话；结论由本地引擎产出，AI 只做表达        【已完成】', 13, TCM_GREEN),
+    ('③ 知识图谱         症状-证型-方剂-中药关系网络；图谱统计 + 相似方剂推荐      【已完成】', 13, TCM_GREEN),
+    ('④ 草药识别         本地 CNN + 置信度门控，视觉大模型兜底                    【已完成】', 13, TCM_GREEN),
+    ('⑤ 学习中心与数据大屏  收藏 / 学习轨迹 / 个人统计 + 平台数据可视化            【已完成】', 13, TCM_GREEN),
+    ('⑥ 药膳推荐         按证型推荐药膳食疗方案                                  【规划中，尚未开发】', 13, TCM_RED),
+    ('⑦ 穴位推荐         按证型推荐穴位与操作方法                                【规划中，尚未开发】', 13, TCM_RED),
+], title_color=TCM_RED)
+add_page_number(s, 11)
+
+# ═══════════════════════════════════════════════════
+# 12 1.2.4 功能需求结构
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.2.4  需求分析 · 功能需求结构', 'Functional Structure')
+add_card(s, Inches(0.8), Inches(1.4), Inches(11.7), Inches(2.3), '用户角色', [
+    ('■ 学生（主要用户）：注册登录后使用问诊、辨证、识药、图谱、学习中心；未登录可浏览辨证与识别。', 12, TCM_BROWN),
+    ('■ 演示/评审者：可访问数据大屏与图谱，查看平台运行数据。', 12, TCM_BROWN),
+    ('■ 系统管理员：当前通过数据库直连维护静态知识数据（未开发独立后台）。', 12, TCM_LIGHT),
+])
+add_card(s, Inches(0.8), Inches(3.9), Inches(11.7), Inches(2.75), '非功能需求', [
+    ('■ 可用性：核心功能（辨证、图算法、本地识别）支持离线运行，不依赖外部网络。', 13, TCM_BROWN),
+    ('■ 可解释性：辨证与图算法结果可追溯至具体规则或数据结构，而非黑盒输出。', 13, TCM_RED, True),
+    ('■ 性能：图谱统计与相似方剂推荐采用缓存机制，避免重复计算。', 13, TCM_BROWN),
+    ('■ 数据一致性：多步写入保证事务原子性；收藏表设联合唯一约束防重复。', 13, TCM_BROWN),
+    ('■ 安全性：密码 bcrypt 哈希；受保护接口校验身份与资源归属，防越权访问。', 13, TCM_BROWN),
+], title_color=TCM_GREEN)
+add_page_number(s, 12)
+
+# ═══════════════════════════════════════════════════
+# 13 1.2.4 用例与风险
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.2.4  需求分析 · 性能分析与风险分析', 'Performance & Risk')
+add_card(s, Inches(0.8), Inches(1.4), Inches(5.7), Inches(2.6), '性能目标', [
+    ('■ 图谱统计与相似推荐：命中缓存，重复查询不重算', 12, TCM_BROWN),
+    ('■ 辨证接口：规则表匹配为纯内存运算，毫秒级返回', 12, TCM_BROWN),
+    ('■ 草药识别：同图二次上传由哈希指纹秒级命中', 12, TCM_BROWN),
+    ('■ 问诊流式输出：SSE 逐块推送，无需等待整段生成', 12, TCM_BROWN),
+])
+add_card(s, Inches(6.8), Inches(1.4), Inches(5.7), Inches(2.6), '风险分析与处理策略', [
+    ('■ 外部服务不可用 → 本地为主架构，核心功能不受影响', 12, TCM_BROWN),
+    ('■ 识别模型精度不足 → 置信度门控 + 视觉大模型兜底', 12, TCM_BROWN),
+    ('■ 知识数据不准 → 质量保证组按权威药典核校', 12, TCM_BROWN),
+    ('■ 进度延期 → 按优先级排期，先保硬交付（论文/答辩）', 12, TCM_BROWN),
+], title_color=TCM_GOLD)
+add_card(s, Inches(0.8), Inches(4.2), Inches(11.7), Inches(2.45), '遗留问题（如实记录）', [
+    ('■ 药膳与穴位两个模块已纳入需求，但尚未开发——列入今后计划。', 13, TCM_RED, True),
+    ('■ 草药识别真实数据集尚未获取，本地模型目前仅覆盖 4 类演示草药。', 13, TCM_BROWN),
+    ('■ 学习统计仅记录登录用户行为，未登录操作不计入数据大屏。', 13, TCM_BROWN),
+], title_color=TCM_RED)
+add_page_number(s, 13)
+
+# ═══════════════════════════════════════════════════
+# 14 1.2.5 概要设计（概述）
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.2.5  概要设计', 'High-Level Design')
+add_card(s, Inches(0.8), Inches(1.4), Inches(11.7), Inches(1.55), '设计过程', [
+    ('对项目设计原则进行简要说明；对系统进行体系结构设计，包括系统架构设计并画出系统架构图、接口设计、', 12, TCM_BROWN),
+    ('系统安全设计（访问控制、数据保护）、系统性能设计、系统功能模块设计并作出相应的功能模块图，形成概要设计报告。', 12, TCM_BROWN),
+    ('使用工具：亿图图示、Word', 11, TCM_LIGHT),
+])
+add_card(s, Inches(0.8), Inches(3.15), Inches(5.7), Inches(3.5), '设计原则', [
+    ('① 本地为主、AI 为辅', 13, TCM_RED, True),
+    ('   推理在本地算法，大模型只做表达', 11, TCM_BROWN),
+    ('', 5, TCM_BROWN),
+    ('② 分层解耦', 13, TCM_RED, True),
+    ('   表现层 / 应用层 / 数据层职责分明', 11, TCM_BROWN),
+    ('', 5, TCM_BROWN),
+    ('③ 可解释优先', 13, TCM_RED, True),
+    ('   教学场景下能解释「为什么」比精度更重要', 11, TCM_BROWN),
+    ('', 5, TCM_BROWN),
+    ('④ 数据一致', 13, TCM_RED, True),
+    ('   关键写入保证事务原子性', 11, TCM_BROWN),
+])
+add_card(s, Inches(6.8), Inches(3.15), Inches(5.7), Inches(3.5), '体系结构组成', [
+    ('■ 表现层：React 19 + TypeScript + Tailwind + ECharts', 11, TCM_BROWN),
+    ('   7 个页面（问诊/辨证/图谱/识药/学习中心/大屏/登录）', 10, TCM_LIGHT),
+    ('', 5, TCM_BROWN),
+    ('■ 应用层：Python 3.13 + FastAPI', 11, TCM_BROWN),
+    ('   路由层 routers/  ·  算法层 algorithms/  ·  模型层 models/', 10, TCM_LIGHT),
+    ('', 5, TCM_BROWN),
+    ('■ 数据层：MySQL 8.4（8 张表）', 11, TCM_BROWN),
+    ('   外部服务：DeepSeek API（仅表达与兜底）', 10, TCM_LIGHT),
+], title_color=TCM_GOLD)
+add_page_number(s, 14)
+
+# ═══════════════════════════════════════════════════
+# 15 1.2.5 系统技术架构图
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.2.5  概要设计 · 系统技术架构图', 'Technical Architecture')
+add_rect(s, Inches(0.8), Inches(1.35), Inches(7.6), Inches(1.25), TCM_CARD)
+add_text_box(s, Inches(1.0), Inches(1.45), Inches(7.2), Inches(0.35),
+             '表现层  ·  React 19 + TypeScript + Tailwind + ECharts', font_size=15, color=TCM_BROWN, bold=True)
+add_text_box(s, Inches(1.0), Inches(1.85), Inches(7.2), Inches(0.6),
+             '问诊 · 辨证论治 · 知识图谱 · 草药识别 · 学习中心 · 数据大屏', font_size=12, color=TCM_LIGHT)
+add_rect(s, Inches(0.8), Inches(2.75), Inches(7.6), Inches(1.9), TCM_CARD)
+add_text_box(s, Inches(1.0), Inches(2.85), Inches(7.2), Inches(0.35),
+             '应用层  ·  Python 3.13 + FastAPI', font_size=15, color=TCM_BROWN, bold=True)
+add_multi_text(s, Inches(1.0), Inches(3.25), Inches(7.2), Inches(1.3), [
+    ('路由层 routers/    接口定义、鉴权、参数校验', 12, TCM_BROWN),
+    ('算法层 algorithms/  辨证引擎、图算法（纯本地，不依赖网络）', 12, TCM_RED, True),
+    ('模型层 models/      SQLAlchemy ORM，8 张业务表', 12, TCM_BROWN),
+])
+add_rect(s, Inches(0.8), Inches(4.8), Inches(7.6), Inches(1.0), TCM_CARD)
+add_text_box(s, Inches(1.0), Inches(4.9), Inches(7.2), Inches(0.35),
+             '数据层', font_size=15, color=TCM_BROWN, bold=True)
+add_text_box(s, Inches(1.0), Inches(5.3), Inches(7.2), Inches(0.4),
+             'MySQL 8.4（8 张表）        外部服务：DeepSeek API（仅表达与兜底）', font_size=12, color=TCM_LIGHT)
+add_rect(s, Inches(8.7), Inches(1.35), Inches(3.8), Inches(4.45), TCM_RED)
+add_text_box(s, Inches(8.95), Inches(1.55), Inches(3.4), Inches(0.5),
+             '核心设计原则', font_size=18, color=WHITE, bold=True)
+add_multi_text(s, Inches(8.95), Inches(2.15), Inches(3.4), Inches(3.5), [
     ('本地推理', 16, TCM_GOLD, True),
     ('辨证、图算法、图像识别', 12, WHITE),
     ('全部由本地算法完成', 12, WHITE),
@@ -226,295 +540,213 @@ add_multi_text(slide, Inches(8.95), Inches(2.15), Inches(3.4), Inches(3.5), [
     ('✓ 可解释：结论可追溯到规则', 12, WHITE),
     ('✓ 可离线：断网仍可用', 12, WHITE),
 ], default_size=12)
-add_page_number(slide, 5)
+add_page_number(s, 15)
 
-
-# ═══════════════════════════════════════════════
-# PAGE 6: 功能模块设计
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '三、功能模块设计', 'Functional Modules')
-mods = [
-    ('本地辨证引擎', '规则表驱动的症状→证型推理\n纯本地、可解释、可离线', TCM_RED),
-    ('AI 模拟问诊', '多轮望闻问切对话\n结论由本地引擎产出，AI 只表达', TCM_GOLD),
-    ('知识图谱', '症状-证型-方剂-中药关系网络\n含图谱统计与相似方剂推荐', TCM_GREEN),
-    ('草药识别', '本地 CNN + 置信度门控\n视觉大模型兜底', TCM_LIGHT),
-    ('学习中心 · 数据大屏', '收藏 / 学习轨迹 / 个人统计\n平台数据可视化', TCM_RED),
-]
-for i, (name, desc, color) in enumerate(mods):
-    left = Inches(0.8 + (i % 3) * 4.0)
-    top = Inches(1.5 + (i // 3) * 2.6)
-    add_rect(slide, left, top, Inches(3.7), Inches(2.2), TCM_CARD)
-    add_rect(slide, left, top, Inches(3.7), Inches(0.08), color)
-    add_text_box(slide, left + Inches(0.3), top + Inches(0.3), Inches(3.2), Inches(0.5), name, font_size=18, color=TCM_BROWN, bold=True)
-    add_text_box(slide, left + Inches(0.3), top + Inches(0.95), Inches(3.2), Inches(1.0), desc, font_size=12, color=TCM_LIGHT)
-add_text_box(slide, Inches(0.8), Inches(6.4), Inches(11.7), Inches(0.5),
-             '其中「本地辨证引擎」是算法核心——它同时服务于独立辨证页与 AI 问诊模块。', font_size=13, color=TCM_RED, bold=True)
-add_page_number(slide, 6)
-
-
-# ═══════════════════════════════════════════════
-# PAGE 7: 关键算法设计 ★
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '三、关键算法设计', 'Core Algorithms ★')
-add_card(slide, Inches(0.8), Inches(1.4), Inches(5.7), Inches(5.2), '算法一：规则表辨证', [
-    ('■ 建模为集合匹配问题', 13, TCM_BROWN, True),
-    ('', 4, TCM_BROWN),
-    ('  11 条规则 → 11 个证型', 12, TCM_BROWN),
-    ('  规则共含 70 条特征条目', 12, TCM_BROWN),
-    ('  去重导出 60 项标准症状词表', 12, TCM_BROWN),
-    ('', 8, TCM_BROWN),
-    ('■ 置信度计算', 13, TCM_BROWN, True),
-    ('', 4, TCM_BROWN),
-    ('  M = 输入症状 ∩ 规则特征', 12, TCM_BROWN),
-    ('  conf = |M| / |规则特征总数|', 14, TCM_RED, True),
-    ('', 8, TCM_BROWN),
-    ('■ 按置信度降序输出证型，', 12, TCM_BROWN),
-    ('  附带命中症状、方剂与中药', 12, TCM_BROWN),
-    ('', 8, TCM_BROWN),
-    ('■ 取舍：教学场景对可解释性的', 12, TCM_BROWN),
-    ('  要求高于精度 —— 学生需要知道', 12, TCM_BROWN),
-    ('  「为什么是这个证型」', 12, TCM_BROWN),
-], title_color=TCM_RED)
-add_card(slide, Inches(6.8), Inches(1.4), Inches(5.7), Inches(5.2), '算法二：相似方剂推荐', [
-    ('■ 把每首方剂表示为其组成中药的集合', 13, TCM_BROWN, True),
+# ═══════════════════════════════════════════════════
+# 16 1.2.5 接口设计与安全设计
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.2.5  概要设计 · 接口设计与系统安全设计', 'Interface & Security Design')
+add_card(s, Inches(0.8), Inches(1.4), Inches(5.7), Inches(5.2), '接口设计（19 个 RESTful 接口）', [
+    ('■ 用户     2 个   注册 / 登录', 12, TCM_BROWN),
+    ('■ 问诊     4 个   会话增查、消息查、SSE 流式发送', 12, TCM_BROWN),
+    ('■ 辨证     1 个   症状→证型', 12, TCM_BROWN),
+    ('■ 图谱     3 个   图谱数据 / 统计 / 相似方剂推荐', 12, TCM_BROWN),
+    ('■ 识别     1 个   图片上传识别', 12, TCM_BROWN),
+    ('■ 学习     5 个   收藏增删查、轨迹、个人统计', 12, TCM_BROWN),
+    ('■ 大屏     1 个   平台聚合统计', 12, TCM_BROWN),
     ('', 6, TCM_BROWN),
-    ('  J(A,B) = |A∩B| / |A∪B|', 15, TCM_RED, True),
-    ('', 6, TCM_BROWN),
-    ('■ 数据基础：122 节点 / 175 关系', 12, TCM_BROWN),
-    ('', 8, TCM_BROWN),
-    ('■ 实测结果（经中医常识验证）', 13, TCM_BROWN, True),
-    ('  六味地黄丸 → 金匮肾气丸  0.75', 12, TCM_GREEN, True),
-    ('    金匮肾气丸 = 六味 + 桂枝、附子', 11, TCM_LIGHT),
-    ('  四君子汤 → 八珍汤  0.50', 12, TCM_GREEN, True),
-    ('    八珍汤 = 四君子汤 + 四物汤', 11, TCM_LIGHT),
-    ('  桑菊饮 → 银翘散  0.25', 12, TCM_GREEN, True),
-    ('    同属辛凉解表剂', 11, TCM_LIGHT),
-    ('', 8, TCM_BROWN),
-    ('■ 三级缓存：组成表模块级缓存、', 12, TCM_BROWN),
-    ('  相似度 lru_cache、不可变集合作键', 12, TCM_BROWN),
-], title_color=TCM_GOLD)
-add_page_number(slide, 7)
-
-
-# ═══════════════════════════════════════════════
-# PAGE 8: 技术栈与实现方案
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '三、技术栈与实现方案', 'Technology Stack')
-add_table(slide, Inches(0.8), Inches(1.5), Inches(11.7), Inches(4.6), 6, 3, [
-    ['层次', '技术选型', '选型理由'],
-    ['前端', 'React 19 + TypeScript 6 + Vite 8', '组件化开发；静态类型检查在编译期发现错误'],
-    ['样式/可视化', 'Tailwind CSS 4 + ECharts 6', '中式视觉主题；ECharts 原生支持力导向图'],
-    ['后端', 'Python 3.13 + FastAPI + SQLAlchemy 2.0', '异步高性能；自动生成 API 文档；ORM 屏蔽数据库差异'],
-    ['数据库', 'MySQL 8.4（utf8mb4）', '并发写入与远程部署优于 SQLite；中文友好'],
-    ['AI / 算法', 'DeepSeek flash + flash-vision-exp；PyTorch MobileNetV3', '对话模型与视觉模型分离配置；轻量 CNN 可 CPU 推理'],
-], col_widths=[Inches(1.9), Inches(4.6), Inches(5.2)])
-add_page_number(slide, 8)
-
-
-# ═══════════════════════════════════════════════
-# PAGE 9: 里程碑完成度对照 ★★ 中期核心
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '四、里程碑完成度对照', 'Milestone Progress ★★')
-add_table(slide, Inches(0.8), Inches(1.4), Inches(11.7), Inches(3.5), 6, 3, [
-    ['里程碑', '计划内容', '实际完成情况'],
-    ['W1', '本地辨证引擎 + 规则库 + 单测；知识图谱图算法',
-     '✅ 已完成（含图谱数据补全：节点 99→122、关系 143→175）'],
-    ['W2', '草药真实数据集重训 MobileNetV3；启用本地识别',
-     '⚠️ 部分完成：识别流程与置信度门控已启用、4 类热身微调；真实数据集重训未做'],
-    ['W3', '收藏 / 学习轨迹 / 数据大屏 前后端',
-     '✅ 已完成（8 张表中的 favorites 与 learning_traces 已落地）'],
-    ['W4', '数据库迁移 MySQL；论文 + 测试 + 部署文档收尾',
-     '⚠️ 部分完成：MySQL 已迁移、测试报告与部署文档完成；论文待收尾'],
-    ['额外', '—（规格外新增）',
-     '✅ 已完成：问诊 × 本地辨证集成，使「AI 只做表达」真正成立'],
-], col_widths=[Inches(1.0), Inches(4.8), Inches(5.9)], fsize=11, hsize=13)
-add_card(slide, Inches(0.8), Inches(5.1), Inches(11.7), Inches(1.55), '完成度评估', [
-    ('■ 功能开发：5 个模块全部可用并已通过验收 —— 100%', 13, TCM_GREEN, True),
-    ('■ 里程碑 4 项中 2 项完成、2 项部分完成（W2 重训、W4 论文收尾）', 13, TCM_BROWN),
-    ('■ 整体完成度约 85%（说明：该百分比为综合判断值，非测量值；口径为里程碑加权 + 功能可用性）', 12, TCM_LIGHT),
-], title_color=TCM_RED)
-add_page_number(slide, 9)
-
-
-# ═══════════════════════════════════════════════
-# PAGE 10: 量化产出指标 ★★
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '四、量化产出指标', 'Quantitative Metrics ★★')
-add_table(slide, Inches(0.8), Inches(1.4), Inches(5.7), Inches(5.2), 8, 2, [
-    ['代码与结构', '数量'],
-    ['后端代码', '约 3227 行（32 个 Python 文件）'],
-    ['前端代码', '约 2169 行（27 个 TS/TSX 文件）'],
-    ['后端测试', '约 991 行，58 项用例（13 个文件）'],
-    ['数据库表', '8 张'],
-    ['API 接口', '19 个'],
-    ['前端页面', '7 个'],
-    ['功能模块', '5 个'],
-], col_widths=[Inches(2.2), Inches(3.5)])
-add_table(slide, Inches(6.8), Inches(1.4), Inches(5.7), Inches(5.2), 8, 2, [
-    ['数据与质量', '数量'],
-    ['辨证规则 / 特征条目', '11 条 / 70 条'],
-    ['标准症状词表', '60 项'],
-    ['图谱节点 / 关系', '122 / 175'],
-    ['本地识别覆盖类别', '4 类（演示验证）'],
-    ['后端单元测试通过', '58 / 58'],
-    ['接口验收通过', '19 / 19'],
-    ['已修复缺陷', '9 项'],
-], col_widths=[Inches(2.8), Inches(2.9)], hsize=13)
-add_text_box(slide, Inches(0.8), Inches(6.72), Inches(11.7), Inches(0.4),
-             '口径说明：代码与测试行为实测统计；图谱规模为 seed 脚本灌入后的实际数据；缺陷数取自测试报告。', font_size=11, color=TCM_LIGHT)
-add_page_number(slide, 10)
-
-
-# ═══════════════════════════════════════════════
-# PAGE 11: 核心功能实现与验证
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '四、核心功能实现与验证', 'Key Feature Verified: local reasons, model expresses')
-add_card(slide, Inches(0.8), Inches(1.4), Inches(5.7), Inches(5.2), '问诊 × 本地辨证集成（真实运行记录）', [
-    ('患者输入（口语）', 13, TCM_RED, True),
-    ('「怕冷得厉害，一点汗都不出，', 12, TCM_BROWN),
-    ('  浑身骨头疼，还鼻塞流鼻涕」', 12, TCM_BROWN),
-    ('', 6, TCM_BROWN),
-    ('① 抽取为标准症状', 13, TCM_RED, True),
-    ('恶寒重 / 无汗 / 头身疼痛 / 鼻塞流涕', 12, TCM_BROWN),
-    ('', 6, TCM_BROWN),
-    ('② 本地引擎判定（随症状累积推进）', 13, TCM_RED, True),
-    ('第1轮  风寒表实证  置信度 0.57', 12, TCM_BROWN),
-    ('第2轮  ＋口不渴、苔薄白 → 0.71', 12, TCM_BROWN),
-    ('第3轮  ＋脉浮紧 → 0.86', 12, TCM_BROWN),
-    ('推荐方剂：麻黄汤', 13, TCM_GREEN, True),
+    ('设计特点', 13, TCM_RED, True),
+    ('■ 辨证与识别采用「可选登录」：未登录可用，', 11, TCM_BROWN),
+    ('  登录后自动记录学习轨迹', 11, TCM_BROWN),
+    ('■ 收藏与轨迹强制鉴权，且查询一律以', 11, TCM_BROWN),
+    ('  当前用户 ID 限定范围，防越权访问', 11, TCM_RED),
 ])
-add_card(slide, Inches(6.8), Inches(1.4), Inches(5.7), Inches(5.2), '结论来源的对照验证', [
-    ('③ 报告中的【经典推荐方剂】', 13, TCM_RED, True),
-    ('= 麻黄汤（麻黄/桂枝/杏仁/炙甘草）', 13, TCM_GREEN, True),
-    ('与本地引擎的中药列表完全一致', 12, TCM_LIGHT),
-    ('', 10, TCM_BROWN),
-    ('★ 关键对照', 15, TCM_RED, True),
-    ('本地排序第二（置信度 0.17）、但', 13, TCM_BROWN),
-    ('未被本地引擎选中的「桂枝汤」', 13, TCM_BROWN),
-    ('在报告中完全没有出现。', 13, TCM_BROWN),
-    ('', 10, TCM_BROWN),
-    ('若模型仍在自行诊断，报告中不必然', 13, TCM_BROWN),
-    ('出现这一对照。因此该结果支持判定：', 13, TCM_BROWN),
-    ('报告的临床结论由本地引擎产出，', 12, TCM_RED, True),
-    ('模型仅负责表达。', 12, TCM_RED, True),
+add_card(s, Inches(6.8), Inches(1.4), Inches(5.7), Inches(5.2), '系统安全设计', [
+    ('■ 访问控制', 13, TCM_RED, True),
+    ('  JWT 无状态令牌，有效期 24 小时；', 11, TCM_BROWN),
+    ('  受保护接口经 require_user 校验；', 11, TCM_BROWN),
+    ('  个人数据查询按用户 ID 限定范围', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 数据保护', 13, TCM_RED, True),
+    ('  密码 bcrypt 加盐哈希存储，不可逆；', 11, TCM_BROWN),
+    ('  API Key 从环境变量读取，不写入源码；', 11, TCM_BROWN),
+    ('  .env 纳入 .gitignore', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 输入校验', 13, TCM_RED, True),
+    ('  Pydantic 模型统一校验请求参数，', 11, TCM_BROWN),
+    ('  越界参数返回 422', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 事务一致性', 13, TCM_RED, True),
+    ('  业务写入与埋点在同一事务提交；', 11, TCM_BROWN),
+    ('  并发冲突捕获后回滚', 11, TCM_BROWN),
 ], title_color=TCM_GOLD)
-add_page_number(slide, 11)
+add_page_number(s, 16)
 
+# ═══════════════════════════════════════════════════
+# 17 1.2.6 详细设计（概述）
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '1.2.6  详细设计', 'Detailed Design')
+add_card(s, Inches(0.8), Inches(1.4), Inches(11.7), Inches(1.6), '设计过程', [
+    ('首先使用类图清晰描述系统的数据结构与静态关系，具体包括用户、问诊会话、消息明细、草药字典、', 12, TCM_BROWN),
+    ('图谱节点、图谱关系、收藏、学习轨迹共 8 个实体类的属性、约束以及类之间的关系；', 12, TCM_BROWN),
+    ('其次作出核心业务的功能逻辑交互图（时序图），最终形成详细设计报告。', 12, TCM_BROWN),
+    ('使用工具：matplotlib（自绘）、亿图图示', 11, TCM_LIGHT),
+])
+add_card(s, Inches(0.8), Inches(3.2), Inches(5.7), Inches(3.45), '本次汇报的详细设计图', [
+    ('■ 图 1  系统数据模型类图', 13, TCM_RED, True),
+    ('   8 个实体、主外键与多重度、约束说明', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 图 2  AI 问诊三段式流程时序图', 13, TCM_RED, True),
+    ('   抽取 → 本地推理 → 表达，含 SSE 事件顺序', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 图 3  草药识别多级兜底时序图', 13, TCM_RED, True),
+    ('   五级兜底与置信度门控的判定分支', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('（另备：用户登录与 JWT 鉴权时序图）', 10, TCM_LIGHT),
+])
+add_card(s, Inches(6.8), Inches(3.2), Inches(5.7), Inches(3.45), '图与代码的一致性说明', [
+    ('■ 类图中的字段名、主键/唯一键/外键标记', 11, TCM_BROWN),
+    ('  取自实际部署的 ORM 模型定义', 11, TCM_BROWN),
+    ('■ 时序图中的接口路径、事件名、分支条件', 11, TCM_BROWN),
+    ('  取自实际路由实现', 11, TCM_BROWN),
+    ('■ 图由脚本生成（`make_diagrams.py`），', 11, TCM_BROWN),
+    ('  代码变更后可同步重绘，避免图文不符', 11, TCM_BROWN),
+], title_color=TCM_GREEN)
+add_page_number(s, 17)
 
-# ═══════════════════════════════════════════════
-# PAGE 12: 工程质量
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '四、工程质量：测试与缺陷修复', 'Testing & Defect Fixes')
-add_table(slide, Inches(0.8), Inches(1.4), Inches(6.2), Inches(2.4), 5, 2, [
-    ['测试层次', '结果'],
-    ['后端单元测试', '58 项全部通过（13 个测试文件）'],
-    ['接口验收测试', '19 个接口，功能与异常分支全部通过'],
-    ['前端类型检查', 'TypeScript 严格模式，0 错误'],
-    ['界面人工验收', '7 个页面无异常'],
-], col_widths=[Inches(2.4), Inches(3.8)])
-add_card(slide, Inches(7.3), Inches(1.4), Inches(5.2), Inches(2.4), '覆盖重点', [
-    ('■ 算法边界：空输入、无匹配、空集、', 12, TCM_BROWN),
-    ('  零相似度、悬空引用', 12, TCM_BROWN),
-    ('■ 鉴权与越权：401 / 403 / 404 / 422', 12, TCM_BROWN),
-    ('■ 集成路径：SSE 事件顺序、抽取失败降级', 12, TCM_BROWN),
-], title_color=TCM_GOLD)
-add_card(slide, Inches(0.8), Inches(4.0), Inches(11.7), Inches(2.65), '已发现并修复的缺陷（举例，共 9 项）', [
-    ('① 图谱存在「悬空边」时，统计接口抛异常返回 500 → 统计时跳过不存在的端点。', 13, TCM_BROWN),
-    ('② 方剂组成数据不完整导致相似推荐失真（桑菊饮只剩甘草）→ 补建缺失节点，修复后结果符合中医常识。', 13, TCM_BROWN),
-    ('③ 收藏切换接口存在检查-插入竞态，快速重复点击触发唯一约束冲突 → 捕获冲突并回滚。', 13, TCM_BROWN),
-    ('④ 模型在真实图片上「高置信度判错」（4 张真图均 >0.88 但全错）→ 引入置信度门控，宁可说', 13, TCM_RED),
-    ('   「不确定」也不给自信的错误答案。', 12, TCM_RED),
-], title_color=TCM_RED)
-add_page_number(slide, 12)
+# ═══════════════════════════════════════════════════
+# 18-20 详细设计图
+# ═══════════════════════════════════════════════════
+add_figure_slide('1.2.6  详细设计 · 类图', 'Class Diagram',
+                 'class_diagram.png',
+                 '图 1  系统数据模型类图：8 个实体及其主外键、多重度与数据约束', 18)
+add_figure_slide('1.2.6  详细设计 · 交互图（一）', 'Interaction Diagram — Consultation',
+                 'ppt_图2_问诊三段式_精简.png',
+                 '图 2  AI 问诊三段式流程时序图：①抽取（翻译）→ ②本地推理 → ③表达（报告完整版见论文）',
+                 19)
+add_figure_slide('1.2.6  详细设计 · 交互图（二）', 'Interaction Diagram — Herb Recognition',
+                 'ppt_图3_草药识别_精简.png',
+                 '图 3  草药识别多级兜底时序图：本地模型（置信度门控）→ 哈希缓存 → 视觉大模型（报告完整版见论文）',
+                 20)
 
+# ═══════════════════════════════════════════════════
+# 21 PART 2 分隔页
+# ═══════════════════════════════════════════════════
+add_part_divider('2', '项目遇到的问题', 'Problems Encountered')
 
-# ═══════════════════════════════════════════════
-# PAGE 13: 当前不足与待完成项
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '四、当前不足与待完成项', 'Gaps & Remaining Work')
-gaps = [
-    ('① 草药识别真实数据集重训未做', '本地模型目前仅对 4 类演示草药可靠（真实照片微调后置信度 0.93 以上）；', '更广类别依赖置信度门控转视觉大模型兜底。需获取真实标注数据集完成 20 类以上重训。', TCM_RED),
-    ('② 论文待收尾', '论文初稿已完成（约 700 行，含 8 章）；尚缺学校模板套用、', '中文参考文献补充、系统运行截图与致谢。', TCM_GOLD),
-    ('③ 两项界面表现待人工确认', '窄屏（≤375px）下辨证提示栏的布局表现；抽取失败后侧栏保留上次结果的渲染表现。', '接口层与单元测试已覆盖，仅渲染层面未肉眼确认。', TCM_GREEN),
-    ('④ 少量已记录的边界情形', '畸形抽取响应会被计为「无症状」而清空侧栏；跨会话窄窗口竞态；', '均已如实记入交接文档，属低优先项。', TCM_LIGHT),
+# ═══════════════════════════════════════════════════
+# 22 2. 项目遇到的问题
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '2.  项目遇到的问题', 'Problems & Solutions')
+probs = [
+    ('环境配置与「用不了」的误判',
+     '调试初期出现「AI 问诊用不了」，长时间误以为是代码缺陷；实际是 MySQL 服务与后端进程未启动，且修改 .env 后未重启后端导致配置未生效。',
+     '建立启动顺序检查（MySQL → 后端 → 前端）与「改配置必须重启」的约定，并在文档中记录。'),
+    ('视觉模型选型踩坑',
+     '草药识别最初把图片发给通用对话模型，返回「无法查看图片」。实测对照后确认：通用对话模型不支持图片输入。',
+     '拆分配置对话模型与视觉模型，识别走专用视觉模型；并补拒语黑名单，防止「无法识别」被当作药名写库。'),
+    ('知识图谱关系被静默跳过',
+     '方剂组成引用的药味未建节点，导致「组成药方」关系被跳过——如桑菊饮只剩甘草一味，直接拉偏相似方剂推荐。',
+     '为缺失药味补建节点（不动原数据集以免影响识别训练集规模）。修复后节点 99→122、关系 143→175。'),
+    ('模型「高置信度地判错」',
+     '合成数据训练的模型在真实照片上，4 张测试图置信度均超过 0.88 却全部判错——只看「有没有结果」完全不可靠。',
+     '引入置信度门控：置信度 ≥ 0.85 才采纳，否则转视觉大模型兜底。宁可说「不确定」，也不给自信的错误答案。'),
+    ('SSE 与数据库会话生命周期不匹配',
+     'FastAPI 的数据库会话在请求函数返回时关闭，而流式响应是异步生成器，仍持续产出数据，导致 AI 回复写不进库。',
+     '在异步生成器内部创建独立数据库会话，读写完成后再关闭，解决生命周期不匹配。'),
+    ('测试曾误写生产数据库',
+     '流式落库走的是模块级会话工厂、绕过依赖注入，测试未替换它，导致测试数据写进真实 MySQL。',
+     '增加全局测试守卫：默认替换为「被调用即报错」的替身，忘记替换的测试会立刻失败而非静默写库。'),
 ]
-for i, (title, l1, l2, color) in enumerate(gaps):
-    top = Inches(1.4 + i * 1.35)
-    add_rect(slide, Inches(0.8), top, Inches(11.7), Inches(1.2), TCM_CARD)
-    add_rect(slide, Inches(0.8), top, Inches(0.06), Inches(1.2), color)
-    add_text_box(slide, Inches(1.05), top + Inches(0.1), Inches(11.2), Inches(0.35), title, font_size=14, color=TCM_BROWN, bold=True)
-    add_text_box(slide, Inches(1.05), top + Inches(0.47), Inches(11.2), Inches(0.65), l1 + '\n' + l2, font_size=11, color=TCM_LIGHT)
-add_text_box(slide, Inches(0.8), Inches(6.85), Inches(11.7), Inches(0.35),
-             '说明：以上均为如实记录，不含未发现但存在的风险估计。', font_size=11, color=TCM_LIGHT)
-add_page_number(slide, 13)
+for i, (t, p, s_) in enumerate(probs):
+    top = Inches(1.32 + i * 0.95)
+    add_rect(s, Inches(0.7), top, Inches(11.9), Inches(0.86), TCM_CARD)
+    add_rect(s, Inches(0.7), top, Inches(0.06), Inches(0.86), TCM_RED)
+    add_text_box(s, Inches(0.92), top + Inches(0.07), Inches(4.0), Inches(0.32),
+                 f'{i+1}. {t}', font_size=12, color=TCM_BROWN, bold=True)
+    add_text_box(s, Inches(4.9), top + Inches(0.06), Inches(7.6), Inches(0.78),
+                 '问题：' + p + '\n解决：' + s_, font_size=8.5, color=TCM_LIGHT)
+add_page_number(s, 22)
 
+# ═══════════════════════════════════════════════════
+# 23 PART 3 分隔页
+# ═══════════════════════════════════════════════════
+add_part_divider('3', '项目今后的计划', 'Future Plan')
 
-# ═══════════════════════════════════════════════
-# PAGE 14: 下一步计划与时间表 ★
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '五、下一步工作计划与时间表', 'Next Steps & Schedule ★')
-add_table(slide, Inches(0.8), Inches(1.4), Inches(11.7), Inches(3.6), 6, 3, [
-    ['待完成项', '工作内容', '预计时间'],
-    ['草药模型重训', '获取真实标注数据集，完成 20 类以上重训；启用为识别主路径', '2～3 周'],
-    ['论文收尾', '套用学校模板；补充中文参考文献；插入系统截图与图表', '2 周'],
-    ['界面确认', '浏览器确认窄屏布局与「保留上次提示」的渲染表现', '1 天'],
-    ['边界项清理', '畸形抽取响应的契约收敛、跨会话竞态守卫', '2～3 天'],
-    ['答辩准备', 'PPT 按最终架构定稿；答辩稿与问答手册演练', '1 周'],
-], col_widths=[Inches(2.6), Inches(7.1), Inches(2.0)], fsize=12, hsize=13)
-add_card(slide, Inches(0.8), Inches(5.2), Inches(11.7), Inches(1.45), '排期原则', [
-    ('■ 优先收尾「影响交付」的项：论文与答辩准备属硬交付，排在最前；模型重训视数据获取情况推进。', 13, TCM_BROWN),
-    ('■ 未完成的边界项不隐藏：均已记录在交接文档中，按低优先顺序清理，不影响系统可用性。', 13, TCM_BROWN),
+# ═══════════════════════════════════════════════════
+# 24 3. 项目今后的计划
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '3.  项目今后的计划', 'Work Plan')
+add_table(s, Inches(0.7), Inches(1.35), Inches(11.9), Inches(4.35), 7, 4, [
+    ['序号', '待完成事项', '工作内容', '时间安排'],
+    ['1', '药膳与穴位模块开发', '需求细化、知识数据整理（质量保证组）、接口与页面开发（软件组）', '优先，近期启动'],
+    ['2', '草药识别真实数据集重训', '获取真实标注数据集，完成 20 类以上重训，启用为识别主路径', '数据到位后 2～3 周'],
+    ['3', '毕业设计论文收尾', '套用学校模板、补充中文参考文献、插入系统截图与图表', '2 周'],
+    ['4', '界面确认与边界项清理', '浏览器确认窄屏布局与抽取失败后的提示保留；清理已记录的边界情形', '2～3 天'],
+    ['5', '答辩准备', 'PPT 定稿、答辩稿与问答手册演练', '1 周'],
+    ['6', '团队协作与文档同步', '保持例行沟通；将前期资料与最终系统对齐，更新各阶段报告', '持续'],
+], col_widths=[Inches(0.9), Inches(2.9), Inches(5.8), Inches(2.3)], fsize=10, hsize=12)
+add_card(s, Inches(0.7), Inches(5.72), Inches(11.9), Inches(1.12), '排期原则', [
+    ('■ 先保硬交付：论文与答辩材料排在前面；模型重训视数据获取情况推进。', 10.5, TCM_BROWN),
+    ('■ 未完成项不隐藏：药膳/穴位模块、识别覆盖范围等均已如实记录，并按优先级排入计划。', 10.5, TCM_RED),
 ], title_color=TCM_GOLD)
-add_page_number(slide, 14)
+add_page_number(s, 24)
 
+# ═══════════════════════════════════════════════════
+# 25 团队协作
+# ═══════════════════════════════════════════════════
+s = new_slide()
+add_title_bar(s, '3.  项目今后的计划 · 团队协作与分工', 'Team Collaboration')
+add_card(s, Inches(0.8), Inches(1.4), Inches(5.7), Inches(5.2), '协作方式', [
+    ('■ 例会制度', 13, TCM_RED, True),
+    ('  定期同步进度、计划与问题', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 分工到岗', 13, TCM_RED, True),
+    ('  按项目管理 / 质量保证 / 配置管理 /', 11, TCM_BROWN),
+    ('  软件四组分线推进', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 版本与配置管理', 13, TCM_RED, True),
+    ('  统一 Git 仓库，配置管理组跟踪变更，', 11, TCM_BROWN),
+    ('  保证各阶段配置一致可追溯', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 质量把关', 13, TCM_RED, True),
+    ('  中医药知识数据由质量保证组按权威', 11, TCM_BROWN),
+    ('  药典核校，功能由该组负责测试', 11, TCM_BROWN),
+])
+add_card(s, Inches(6.8), Inches(1.4), Inches(5.7), Inches(5.2), '后续分工安排', [
+    ('■ 药膳与穴位模块', 13, TCM_GOLD, True),
+    ('  许硕：知识数据与推荐接口', 11, TCM_BROWN),
+    ('  张泽园：药膳、穴位页面', 11, TCM_BROWN),
+    ('  房武：数据表设计与数据管理', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 模型重训', 13, TCM_GOLD, True),
+    ('  许硕、房武：数据核校与训练评估', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 论文与材料', 13, TCM_GOLD, True),
+    ('  姜俊豪、张泽园：统稿与答辩准备', 11, TCM_BROWN),
+    ('', 6, TCM_BROWN),
+    ('■ 配置与测试', 13, TCM_GOLD, True),
+    ('  苏宇翔：配置项跟踪与版本一致性', 11, TCM_BROWN),
+], title_color=TCM_GREEN)
+add_page_number(s, 25)
 
-# ═══════════════════════════════════════════════
-# PAGE 15: 预期成果
-# ═══════════════════════════════════════════════
-slide = new_slide()
-add_title_bar(slide, '五、预期成果', 'Expected Deliverables')
-outs = [
-    ('可运行系统', '五大功能模块\n19 个接口 / 8 张表 / 7 个页面\n已通过 58 项单元测试与\n19 项接口验收', TCM_RED),
-    ('毕业设计论文', '系统分析、数据库设计\n关键算法说明、测试与总结\n含实测数据与能力边界说明', TCM_GOLD),
-    ('测试报告', '分层测试方案与结果\n9 项缺陷记录与修复\n已知限制如实标注', TCM_GREEN),
-    ('部署文档', 'MySQL 环境与连接配置\n建表与灌数据流程\n生产化加固建议', TCM_LIGHT),
-]
-for i, (name, desc, color) in enumerate(outs):
-    left = Inches(0.8 + i * 3.05)
-    add_rect(slide, left, Inches(1.5), Inches(2.8), Inches(3.4), TCM_CARD)
-    add_rect(slide, left, Inches(1.5), Inches(2.8), Inches(0.08), color)
-    add_text_box(slide, left + Inches(0.25), Inches(1.8), Inches(2.3), Inches(0.5), name, font_size=16, color=TCM_BROWN, bold=True)
-    add_text_box(slide, left + Inches(0.25), Inches(2.5), Inches(2.3), Inches(2.2), desc, font_size=11, color=TCM_LIGHT)
-add_card(slide, Inches(0.8), Inches(5.2), Inches(11.7), Inches(1.45), '本阶段最核心的成果', [
-    ('打通了「AI 问诊」与「本地辨证引擎」，使系统架构主张——推理在本地、AI 只做表达——从设计意图变为', 13, TCM_BROWN),
-    ('经真实多轮问诊验证的事实（报告方剂与本地结论一致，本地未选方剂未出现）。', 13, TCM_BROWN),
-], title_color=TCM_RED)
-add_page_number(slide, 15)
+# ═══════════════════════════════════════════════════
+# 26 感谢聆听
+# ═══════════════════════════════════════════════════
+s = prs.slides.add_slide(prs.slide_layouts[6])
+add_bg(s, TCM_BROWN)
+add_rect(s, Inches(2), Inches(2.5), Inches(9.333), Inches(0.04), TCM_GOLD)
+add_rect(s, Inches(2), Inches(4.5), Inches(9.333), Inches(0.04), TCM_GOLD)
+add_text_box(s, Inches(2), Inches(2.95), Inches(9.3), Inches(1.0),
+             '感谢聆听', font_size=44, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
+add_text_box(s, Inches(2), Inches(4.05), Inches(9.3), Inches(0.5),
+             '恳请各位老师批评指正', font_size=17, color=TCM_GOLD, align=PP_ALIGN.CENTER)
 
-
-# ═══════════════════════════════════════════════
-# PAGE 16: 结束页
-# ═══════════════════════════════════════════════
-slide = prs.slides.add_slide(prs.slide_layouts[6])
-add_bg(slide, TCM_BROWN)
-add_rect(slide, Inches(2), Inches(2.4), Inches(9.333), Inches(0.04), TCM_GOLD)
-add_rect(slide, Inches(2), Inches(4.6), Inches(9.333), Inches(0.04), TCM_GOLD)
-add_text_box(slide, Inches(2), Inches(2.9), Inches(9.3), Inches(0.9), '恳请各位老师批评指正', font_size=36, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
-add_text_box(slide, Inches(2), Inches(3.9), Inches(9.3), Inches(0.5), '中医药智能问诊与学习平台 · 中期总结', font_size=16, color=TCM_GOLD, align=PP_ALIGN.CENTER)
-
-
-# ═══════════════════════════════════════════════
-# 输出
-# ═══════════════════════════════════════════════
-out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'TCM_Platform_中期总结.pptx')
+# ═══════════════════════════════════════════════════
+out = os.path.join(HERE, 'TCM_Platform_中期检查报告.pptx')
 prs.save(out)
 print(f'[OK] 已生成 {out}（{TOTAL} 页）')

@@ -452,3 +452,61 @@ if __name__ == '__main__':
     diagram_seq_herb()
     diagram_seq_auth()
     print(f'\n全部图表已输出到 {OUT_DIR}')
+
+
+# ═══════════════════════════════════════════════════
+# PPT 专用：精简版时序图（横向比例，投屏可读）
+# 报告里用详细版；幻灯片上详细版太「高瘦」会缩得很小。
+# ═══════════════════════════════════════════════════
+
+def diagram_seq_consult_ppt():
+    A = ['学生', '前端', '后端 chat 路由', '症状抽取 (LLM)', '本地辨证引擎', '大模型 (表达层)']
+    I = [
+        {'kind': 'msg', 'f': 0, 't': 1, 'text': '输入口语症状「怕冷、不出汗…」'},
+        {'kind': 'msg', 'f': 1, 't': 2, 'text': 'POST /api/chat/message (JWT)'},
+        {'kind': 'alt', 'text': '① 抽取 —— 只做「口语 → 术语」翻译（输出硬约束在 60 词表内）'},
+        {'kind': 'msg', 'f': 2, 't': 3, 'text': '抽取标准症状'},
+        {'kind': 'msg', 'f': 3, 't': 2, 'text': '["恶寒重","无汗","头身疼痛","鼻塞流涕"]', 'dashed': True},
+        {'kind': 'end'},
+        {'kind': 'alt', 'text': '② 推理 —— 在本地算法完成（无网络）'},
+        {'kind': 'msg', 'f': 2, 't': 4, 'text': 'classify_symptoms(症状)'},
+        {'kind': 'msg', 'f': 4, 't': 2, 'text': '证型 / 置信度 / 方剂 / 中药', 'dashed': True},
+        {'kind': 'end'},
+        {'kind': 'msg', 'f': 2, 't': 2, 'text': '构造提示词：注入本地结论 + 禁止模型自行诊断'},
+        {'kind': 'msg', 'f': 2, 't': 1, 'text': 'SSE 事件 syndrome  ★ 先于正文推送', 'dashed': True},
+        {'kind': 'alt', 'text': '③ 表达 —— 只做语言组织'},
+        {'kind': 'msg', 'f': 2, 't': 5, 'text': '流式生成（system = 注入结论后的提示词）'},
+        {'kind': 'msg', 'f': 5, 't': 2, 'text': 'content 增量', 'dashed': True},
+        {'kind': 'msg', 'f': 2, 't': 1, 'text': 'SSE 事件 content（逐块）→ 打字机渲染', 'dashed': True},
+        {'kind': 'msg', 'f': 2, 't': 1, 'text': 'SSE 事件 done', 'dashed': True},
+        {'kind': 'end'},
+    ]
+    sequence_diagram('ppt_图2_问诊三段式_精简', '图 2  AI 问诊三段式流程时序图（精简）',
+                     A, I, fig_w=13.6, fig_h=8.6, dy_msg=0.78)
+
+
+def diagram_seq_herb_ppt():
+    A = ['学生', '前端', '后端 herb 路由', '本地 CNN 模型', '视觉大模型', 'MySQL']
+    I = [
+        {'kind': 'msg', 'f': 0, 't': 1, 'text': '上传草药图片'},
+        {'kind': 'msg', 'f': 1, 't': 2, 'text': 'POST /api/herb/recognize'},
+        {'kind': 'msg', 'f': 2, 't': 2, 'text': '保存图片 + 计算感知哈希 pHash'},
+        {'kind': 'alt', 'text': '② 本地模型：classify_herb_image()  →  置信度 ≥ 0.85 ？'},
+        {'kind': 'msg', 'f': 2, 't': 3, 'text': '本地 CNN 识别'},
+        {'kind': 'msg', 'f': 3, 't': 2, 'text': '类别 + softmax 置信度', 'dashed': True},
+        {'kind': 'msg', 'f': 2, 't': 2, 'text': '≥ 0.85 → 采纳本地结果；< 0.85 → 转兜底'},
+        {'kind': 'end'},
+        {'kind': 'alt', 'text': '③④ 兜底：哈希缓存 → 视觉大模型'},
+        {'kind': 'msg', 'f': 2, 't': 5, 'text': '按 pHash 查 herbs.image_hash'},
+        {'kind': 'msg', 'f': 5, 't': 2, 'text': '命中则秒级返回药名', 'dashed': True},
+        {'kind': 'msg', 'f': 2, 't': 4, 'text': '未命中 → 视觉模型识别'},
+        {'kind': 'msg', 'f': 4, 't': 2, 'text': '药名（拒语按黑名单丢弃）', 'dashed': True},
+        {'kind': 'end'},
+        {'kind': 'msg', 'f': 2, 't': 1, 'text': '识别结果 + 来源标识', 'dashed': True},
+        {'kind': 'msg', 'f': 1, 't': 0, 'text': '展示药名、四气五味、归经、功效、经典方剂'},
+    ]
+    sequence_diagram('ppt_图3_草药识别_精简', '图 3  草药识别多级兜底时序图（精简）',
+                     A, I, fig_w=13.6, fig_h=8.8, dy_msg=0.78)
+
+
+diagram_seq_consult_ppt()
