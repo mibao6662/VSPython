@@ -445,13 +445,89 @@ def diagram_seq_auth():
 
 
 # ═══════════════════════════════════════════════════
-if __name__ == '__main__':
-    os.makedirs(OUT_DIR, exist_ok=True)
-    diagram_class()
-    diagram_seq_consult()
-    diagram_seq_herb()
-    diagram_seq_auth()
-    print(f'\n全部图表已输出到 {OUT_DIR}')
+# ═══════════════════════════════════════════════════
+# 图 5：ER 图（实体-关系模型，与类图区分）
+# ═══════════════════════════════════════════════════
+
+def diagram_er():
+    fig, ax = new_axes(13, 9.6, (0, 12.4), (0, 8.6))
+    BW = 3.2
+
+    box(ax, 0.4, 0.5, BW, 1.55, 'users  用户', [
+        '+ id : int  «PK»',
+        '  username : varchar(50)  «UK»',
+        '  password_hash : varchar(255)',
+        '  created_at : datetime',
+    ], accent=C_RED)
+    box(ax, 4.6, 0.5, 3.35, 1.55, 'chat_sessions  问诊会话', [
+        '+ id : int  «PK»',
+        '  user_id : int  «FK → users.id»',
+        '  title : varchar(100)',
+        '  created_at : datetime',
+    ], accent=C_GOLD)
+    box(ax, 8.9, 0.5, 3.4, 1.8, 'chat_messages  消息明细', [
+        '+ id : int  «PK»',
+        '  session_id : int  «FK → chat_sessions.id»',
+        '  sender : varchar(10)',
+        '  content : text',
+        '  reasoning_content : text  «可空»',
+        '  created_at : datetime',
+    ], accent=C_GOLD)
+
+    rel_line(ax, (3.6, 1.28), (4.6, 1.28), '1 : N', lx=4.1, ly=1.03)
+    rel_line(ax, (7.95, 1.28), (8.9, 1.28), '1 : N', lx=8.43, ly=1.03)
+
+    box(ax, 0.4, 3.15, BW, 1.8, 'favorites  收藏', [
+        '+ id : int  «PK»',
+        '  user_id : int  «FK → users.id»',
+        '  item_type : varchar(20)',
+        '  item_name : varchar(100)',
+        '  item_id : int  «可空»',
+        '  created_at : datetime',
+    ], accent=C_GREEN)
+    box(ax, 4.6, 3.15, 3.35, 1.8, 'learning_traces  学习轨迹', [
+        '+ id : int  «PK»',
+        '  user_id : int  «FK → users.id, 可空»',
+        '  action : varchar(20)',
+        '  target_type / target : varchar',
+        '  created_at : datetime  «索引»',
+    ], accent=C_GREEN)
+    rel_line(ax, (1.3, 2.05), (1.3, 3.15), '1 : N', lx=1.75, ly=2.6)
+    rel_line(ax, (3.6, 1.9), (4.6, 3.3), '1 : N', lx=4.35, ly=2.45)
+
+    note(ax, 0.4, 5.15, 3.2, 'UNIQUE (user_id, item_type, item_name)')
+    note(ax, 4.6, 5.15, 3.35, '唯一可空外键：未登录操作不记用户')
+
+    box(ax, 8.9, 3.15, 3.4, 1.62, 'herbs  草药字典', [
+        '+ id : int  «PK»',
+        '  name : varchar(50)  «UK»',
+        '  properties / meridian_entry : varchar',
+        '  functions / typical_formulas : text',
+        '  image_path / image_hash : varchar',
+    ], accent=C_LIGHT)
+    note(ax, 8.9, 4.95, 3.4, '无外键：与图谱相互独立')
+
+    box(ax, 4.6, 6.05, 3.0, 1.15, 'kg_nodes  图谱节点', [
+        '+ id : int  «PK»',
+        '  name : varchar(100)',
+        '  label : varchar(20)',
+    ], accent=C_LIGHT)
+    box(ax, 8.9, 6.05, 3.4, 1.4, 'kg_links  图谱关系', [
+        '+ id : int  «PK»',
+        '  source_id : int  «FK → kg_nodes.id»',
+        '  target_id : int  «FK → kg_nodes.id»',
+        '  relation_type : varchar(50)',
+    ], accent=C_LIGHT)
+    rel_line(ax, (7.6, 6.62), (8.9, 6.62), '1 : N', lx=8.25, ly=6.37)
+    note(ax, 4.6, 7.45, 7.7, '源与目标均指向 kg_nodes → 自反多对多网络（症状—证型—方剂—中药）')
+
+    ax.text(6.2, 8.4, '图 5  系统数据库 E-R 图（8 个实体 / 6 条外键）', ha='center',
+            fontsize=14, color=C_BROWN, fontweight='bold')
+
+    path = os.path.join(OUT_DIR, 'er_diagram.png')
+    fig.savefig(path, dpi=190, bbox_inches='tight', facecolor='white')
+    plt.close(fig)
+    print(f'[OK] {path}')
 
 
 # ═══════════════════════════════════════════════════
@@ -509,4 +585,20 @@ def diagram_seq_herb_ppt():
                      A, I, fig_w=13.6, fig_h=8.8, dy_msg=0.78)
 
 
-diagram_seq_consult_ppt()
+
+
+# ═══════════════════════════════════════════════════
+# 入口（置于文件末尾，确保所有函数已定义）
+# ═══════════════════════════════════════════════════
+if __name__ == '__main__':
+    os.makedirs(OUT_DIR, exist_ok=True)
+    # 论文用（详细版）
+    diagram_class()
+    diagram_seq_consult()
+    diagram_seq_herb()
+    diagram_seq_auth()
+    diagram_er()
+    # PPT 用（精简横向版）
+    diagram_seq_consult_ppt()
+    diagram_seq_herb_ppt()
+    print(f'\n全部图表已输出到 {OUT_DIR}')
