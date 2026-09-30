@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import PageContainer from '../components/PageContainer';
 import KnowledgeGraph from '../components/KnowledgeGraph'
 import * as kgApi from '../api/kg'
 import type { GraphData, GraphStats, SimilarFormulaResponse } from '../api/kg'
@@ -117,7 +118,7 @@ function SimilarFormulaPanel() {
     kgApi.getGraph()
       .then((g: GraphData) => {
         if (cancelled) return
-        const names = g.nodes.filter((n) => n.category === 'formula').map((n) => n.name)
+        const names = g.nodes.filter((n) => n.label === 'formula').map((n) => n.name)
         setFormulas(names)
         if (names.length) setQuery(names[0])
       })
@@ -197,13 +198,8 @@ function SimilarFormulaPanel() {
 
 export default function GraphPage() {
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6">
-      <div className="text-center mb-6">
-        <h1 className="text-3xl font-bold text-tcm-brown inline-block page-title">🕸️ 知识图谱</h1>
-        <p className="text-sm text-tcm-brown-light mt-4">
-          症状 · 证型 · 方剂 · 中药 — 辨证论治关系全景
-        </p>
-      </div>
+    <PageContainer title="🕸️ 知识图谱" desc="症状 · 证型 · 方剂 · 中药 — 辨证论治关系全景">
+      <div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 关系拓扑图 */}
@@ -217,6 +213,7 @@ export default function GraphPage() {
           <SimilarFormulaPanel />
         </div>
       </div>
-    </div>
+      </div>
+    </PageContainer>
   )
 }

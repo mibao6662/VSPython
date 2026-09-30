@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
+import PageContainer from '../components/PageContainer';
 import * as learningApi from '../api/learning'
 import type { Favorite, Trace, UserStats } from '../api/learning'
 
@@ -56,16 +57,6 @@ export default function LearningPage() {
     }
   }
 
-  if (!isLoggedIn) {
-    return (
-      <div className="text-center py-20">
-        <p className="text-4xl mb-3">🔒</p>
-        <p className="text-tcm-brown font-medium">请先登录</p>
-        <p className="text-sm text-tcm-brown-light mt-1">登录后查看收藏、学习轨迹与个人统计</p>
-      </div>
-    )
-  }
-
   const tabs = [
     { key: 'favorites' as const, label: '⭐ 我的收藏', icon: '⭐' },
     { key: 'traces' as const, label: '📈 学习轨迹', icon: '📈' },
@@ -73,11 +64,8 @@ export default function LearningPage() {
   ]
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold text-tcm-brown inline-block page-title">📚 学习中心</h1>
-        <p className="text-sm text-tcm-brown-light mt-4">收藏 · 学习轨迹 · 个人学习统计</p>
-      </div>
+    <PageContainer title="📚 学习中心" desc="收藏 · 学习轨迹 · 个人学习统计">
+      <div className="space-y-6">
 
       <div className="flex justify-center gap-2">
         {tabs.map((t) => (
@@ -166,6 +154,7 @@ export default function LearningPage() {
           )}
         </SectionCard>
       )}
-    </div>
+      </div>
+    </PageContainer>
   )
 }

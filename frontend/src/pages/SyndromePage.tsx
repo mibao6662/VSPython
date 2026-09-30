@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
+import PageContainer from '../components/PageContainer';
 import * as syndromeApi from '../api/syndrome'
 import * as learningApi from '../api/learning'
 
@@ -75,11 +76,8 @@ export default function SyndromePage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold text-tcm-brown inline-block page-title">🩺 辨证论治</h1>
-        <p className="text-sm text-tcm-brown-light mt-4">选择症状 → 本地智能辨证 → 推荐方剂</p>
-      </div>
+    <PageContainer title="🧭 辨证论治" desc="选择症状 → 本地智能辨证 → 推荐方剂" size="narrow">
+      <div className="space-y-6">
 
       <div className="flex flex-wrap gap-2 justify-center">
         {ALL_SYMPTOMS.map((s) => (
@@ -139,6 +137,7 @@ export default function SyndromePage() {
           </div>
         ))}
       </div>
-    </div>
+      </div>
+    </PageContainer>
   )
 }

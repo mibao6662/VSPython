@@ -46,7 +46,7 @@ export default function KnowledgeGraph() {
     const nodes = data.nodes.map((n) => ({
       id: String(n.id),
       name: n.name,
-      category: n.category,
+      category: n.label,
       symbolSize: 24,
     }))
 
@@ -57,7 +57,7 @@ export default function KnowledgeGraph() {
     }))
 
     // category.name 必须和 node.category 一致(ECharts内部按名匹配),不能用翻译名
-    const rawCategories = [...new Set(data.nodes.map((n) => n.category))]
+    const rawCategories = [...new Set(data.nodes.map((n) => n.label))]
     const categories = rawCategories.map((c) => ({
       name: c,
       itemStyle: { color: CATEGORY_COLORS[c] || '#8b7355' },

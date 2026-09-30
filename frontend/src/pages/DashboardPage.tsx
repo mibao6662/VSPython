@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as echarts from 'echarts'
+import PageContainer from '../components/PageContainer';
 import * as dashApi from '../api/dashboard'
 import type { DashboardData } from '../api/dashboard'
 
@@ -75,11 +76,8 @@ export default function DashboardPage() {
   ]
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold text-tcm-brown inline-block page-title">📊 数据大屏</h1>
-        <p className="text-sm text-tcm-brown-light mt-4">平台使用概览 — 答辩开场展示</p>
-      </div>
+    <PageContainer title="📊 数据大屏" desc="平台使用概览 · 供答辩开场展示">
+      <div className="space-y-6">
 
       {/* 总览数字 */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -150,6 +148,7 @@ export default function DashboardPage() {
           </div>
         ))}
       </div>
-    </div>
+      </div>
+    </PageContainer>
   )
 }

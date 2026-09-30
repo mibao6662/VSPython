@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { useAuth } from '../hooks/useAuth';
+import PageContainer from '../components/PageContainer';
 import SessionList from '../components/SessionList';
 import ChatWindow from '../components/ChatWindow';
 import ChatInput from '../components/ChatInput';
@@ -8,8 +8,6 @@ import * as chatApi from '../api/chat';
 import type { Message, Session, SyndromeEvent } from '../api/chat';
 
 export default function ConsultationPage() {
-  const { isLoggedIn } = useAuth();
-
   const [sessionsRefresh, setSessionsRefresh] = useState(0);
   const [activeSession, setActiveSession] = useState<Session | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -127,18 +125,13 @@ export default function ConsultationPage() {
     );
   }, []);
 
-  if (!isLoggedIn) {
-    return (
-      <div className="text-center py-20">
-        <p className="text-4xl mb-3">🔒</p>
-        <p className="text-tcm-brown font-medium">请先登录</p>
-        <p className="text-sm text-tcm-brown-light mt-1">登录后即可使用 AI 模拟问诊功能</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col lg:flex-row lg:h-[calc(100vh-56px-32px)]">
+    <PageContainer
+      title="🩺 模拟问诊"
+      desc="多轮望闻问切 · 结论由本地辨证引擎产出，AI 只负责表达"
+      size="fill"
+    >
+      <div className="flex h-full flex-col lg:flex-row">
       <SessionList
         activeId={activeSession?.id ?? null}
         onSelect={handleSelectSession}
@@ -165,6 +158,7 @@ export default function ConsultationPage() {
         )}
       </div>
       {activeSession && <SyndromeHintPanel data={syndromeHint} />}
-    </div>
+      </div>
+    </PageContainer>
   );
 }

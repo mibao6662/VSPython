@@ -3,7 +3,7 @@ import client from './client';
 export interface GraphNode {
   id: number;
   name: string;
-  category: string;
+  label: string;
 }
 
 export interface GraphLink {

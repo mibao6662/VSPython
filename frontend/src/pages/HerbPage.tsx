@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import PageContainer from '../components/PageContainer';
 import ImageUpload from '../components/ImageUpload'
 import HerbCard from '../components/HerbCard'
 import * as herbApi from '../api/herb'
@@ -35,11 +36,8 @@ export default function HerbPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-10 space-y-6">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold text-tcm-brown inline-block page-title">🌿 草药识别</h1>
-        <p className="text-sm text-tcm-brown-light mt-4">上传草药图片 · 指纹识别 · AI 智能补充</p>
-      </div>
+    <PageContainer title="🌿 草药识别" desc="上传草药图片 · 指纹识别 · AI 智能补充" size="narrow">
+      <div className="space-y-6">
 
       <ImageUpload onUpload={handleUpload} disabled={loading} />
 
@@ -101,6 +99,7 @@ export default function HerbPage() {
           <HerbCard detail={result.details} source={result.source} />
         </div>
       )}
-    </div>
+      </div>
+    </PageContainer>
   )
 }

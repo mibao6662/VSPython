@@ -61,7 +61,7 @@ body::after {
 ::-webkit-scrollbar-thumb { background: #c4b5a0; border-radius: 3px; }
 
 /* ===== 输入框 ===== */
-input, textarea {
+input, textarea, select {
   background: #faf7f0;
   border: 1px solid #d4c5b2;
   border-radius: 8px;
@@ -70,7 +70,7 @@ input, textarea {
   outline: none;
   transition: all 0.25s;
 }
-input:focus, textarea:focus {
+input:focus, textarea:focus, select:focus {
   border-color: #c43d3d;
   box-shadow: 0 0 0 3px rgba(196, 61, 61, 0.08);
 }
